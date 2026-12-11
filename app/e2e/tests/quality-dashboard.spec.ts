@@ -9,6 +9,13 @@ test('QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·�
 }) => {
   const failedAssets: string[] = [];
   const browserRequestUrls: string[] = [];
+  const screenshotPath = resolve(
+    '..',
+    '.scratch',
+    'playwright-evidence',
+    'quality-01-dashboard.png',
+  );
+  await mkdir(dirname(screenshotPath), { recursive: true });
   page.on('request', (browserRequest) => {
     browserRequestUrls.push(browserRequest.url());
   });
@@ -22,18 +29,30 @@ test('QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·�
   await page.waitForLoadState('networkidle');
 
   const summary = page.getByRole('region', { name: '품질 요약' });
+  const riskCard = summary
+    .getByRole('heading', { name: '위험 배치 수' })
+    .locator('../..');
   const summaryCards = [
-    ['전체 배치 수', '3,240'],
-    ['평균 불량률', '2.75%'],
-    ['위험 배치 수', '376'],
-    ['평균 다운타임 비율', '2.50%'],
+    [
+      summary.getByRole('heading', { name: '전체 배치 수' }).locator('../..'),
+      '3,240',
+    ],
+    [
+      summary.getByRole('heading', { name: '평균 불량률' }).locator('../..'),
+      '2.75%',
+    ],
+    [riskCard, '376'],
+    [
+      summary
+        .getByRole('heading', { name: '평균 다운타임 비율' })
+        .locator('../..'),
+      '2.50%',
+    ],
   ] as const;
   const cardTitles = summary.getByRole('heading');
   await expect(cardTitles).toHaveCount(4);
-  for (const [title, value] of summaryCards) {
-    await expect(
-      summary.getByRole('heading', { name: title }).locator('../..'),
-    ).toContainText(value);
+  for (const [card, value] of summaryCards) {
+    await expect(card).toContainText(value);
   }
   const titleBoxes = await cardTitles.evaluateAll((titles) =>
     titles.map((title) => title.getBoundingClientRect().top),
@@ -47,6 +66,15 @@ test('QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·�
   await expect(batchRows).toHaveCount(20);
   await expect(batchRows.first()).toContainText('BATCH-0001');
   await expect(batchRows.last()).toContainText('BATCH-0020');
+  await expect(batchRows.filter({ hasText: 'BATCH-0001' })).not.toContainText(
+    '위험',
+  );
+  await expect(batchRows.filter({ hasText: 'BATCH-0003' })).toContainText(
+    '위험',
+  );
+  await page.locator('body').screenshot({
+    path: screenshotPath,
+  });
   await batchList.getByRole('link', { name: '다음 쪽' }).click();
   await expect(batchRows.first()).toContainText('BATCH-0021');
   await expect(batchRows.last()).toContainText('BATCH-0040');
@@ -65,7 +93,7 @@ test('QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·�
   const thresholdInput = page.getByRole('textbox', { name: '경고 기준' });
   await thresholdInput.fill('100');
   await page.getByRole('button', { name: '경고 기준 저장' }).click();
-  await expect(summary).toContainText('0');
+  await expect(riskCard.getByText('0', { exact: true })).toBeVisible();
   await expect(
     page.getByText('현재 기준에 해당하는 위험 배치가 없습니다.'),
   ).toBeVisible();
@@ -102,13 +130,4 @@ test('QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·�
     ),
   ).toBe(false);
   expect(failedAssets).toEqual([]);
-
-  const screenshotPath = resolve(
-    '..',
-    '.scratch',
-    'playwright-evidence',
-    'quality-01-dashboard.png',
-  );
-  await mkdir(dirname(screenshotPath), { recursive: true });
-  await page.locator('body').screenshot({ path: screenshotPath });
 });

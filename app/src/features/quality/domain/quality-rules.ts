@@ -11,6 +11,8 @@ export type QualitySummary = Readonly<{
   averageDowntimePercentage: number;
 }>;
 
+export class WarningThresholdError extends Error {}
+
 export const parseWarningThreshold = (input: string): number => {
   const normalized = input.trim();
   const isDecimal = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized);
@@ -22,7 +24,9 @@ export const parseWarningThreshold = (input: string): number => {
     threshold < 0 ||
     threshold > 100
   ) {
-    throw new Error('0~100 사이의 숫자를 입력해 주세요.');
+    throw new WarningThresholdError(
+      '0~100 사이의 숫자를 입력해 주세요.',
+    );
   }
 
   return threshold;

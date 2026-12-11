@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/card';
 import { Form, InputField, Switch } from '@repo/ui/form';
-import { useNotifications } from '@repo/ui/notifications';
 import { Spinner } from '@repo/ui/spinner';
 import { Table } from '@repo/ui/table';
 import { z } from 'zod';
@@ -16,37 +15,13 @@ import { useSummary } from '@/features/quality/api/get-summary';
 import {
   formatDefectRate,
   isRiskBatch,
-  parseWarningThreshold,
 } from '@/features/quality/domain/quality-rules';
+import { useWarningThreshold } from '@/features/quality/hooks/use-warning-threshold';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
-const defaultWarningThreshold = 4.5;
-const warningThresholdStorageKey = 'quality-dashboard.warning-threshold';
 const thresholdInputSchema = z.object({
   threshold: z.string(),
 });
-
-const readStoredWarningThreshold = () => {
-  try {
-    const storedThreshold = window.localStorage.getItem(
-      warningThresholdStorageKey,
-    );
-
-    return storedThreshold === null
-      ? defaultWarningThreshold
-      : parseWarningThreshold(storedThreshold);
-  } catch {
-    return defaultWarningThreshold;
-  }
-};
-
-const getServerWarningThreshold = () => defaultWarningThreshold;
-
-const subscribeToWarningThreshold = (notify: () => void) => {
-  window.addEventListener('storage', notify);
-
-  return () => window.removeEventListener('storage', notify);
-};
 
 type SummaryCard = Readonly<{
   title: string;
@@ -56,57 +31,22 @@ type SummaryCard = Readonly<{
 export const QualityDashboard = () => {
   const [page, setPage] = useState(1);
   const [riskOnly, setRiskOnly] = useState(false);
-  const storedWarningThreshold = useSyncExternalStore(
-    subscribeToWarningThreshold,
-    readStoredWarningThreshold,
-    getServerWarningThreshold,
-  );
-  const [sessionWarningThreshold, setSessionWarningThreshold] =
-    useState<number>();
-  const [thresholdError, setThresholdError] = useState<string>();
   const [isRetryingReads, setIsRetryingReads] = useState(false);
   const [retryingReadFailures, setRetryingReadFailures] = useState({
     batches: false,
     summary: false,
   });
-  const { addNotification } = useNotifications();
-  const warningThreshold =
-    sessionWarningThreshold ?? storedWarningThreshold;
+  const {
+    saveWarningThreshold,
+    thresholdError,
+    warningThreshold,
+  } = useWarningThreshold();
   const batchesQuery = useBatches({
     input: { page, threshold: warningThreshold, riskOnly },
   });
   const summaryQuery = useSummary({
     threshold: warningThreshold,
   });
-
-  const saveWarningThreshold = (input: string) => {
-    try {
-      const nextThreshold = parseWarningThreshold(input);
-
-      setSessionWarningThreshold(nextThreshold);
-      setPage(1);
-      setThresholdError(undefined);
-      try {
-        window.localStorage.setItem(
-          warningThresholdStorageKey,
-          String(nextThreshold),
-        );
-      } catch {
-        addNotification({
-          type: 'error',
-          title: '경고 기준 저장 실패',
-          message:
-            '경고 기준을 적용했지만 이 브라우저에 저장하지 못했습니다.',
-        });
-      }
-    } catch (error) {
-      setThresholdError(
-        error instanceof Error
-          ? error.message
-          : '0~100 사이의 숫자를 입력해 주세요.',
-      );
-    }
-  };
 
   const retryFailedReads = async () => {
     if (isRetryingReads) return;
@@ -219,7 +159,9 @@ export const QualityDashboard = () => {
               options={{
                 values: { threshold: String(warningThreshold) },
               }}
-              onSubmit={({ threshold }) => saveWarningThreshold(threshold)}
+              onSubmit={({ threshold }) => {
+                if (saveWarningThreshold(threshold)) setPage(1);
+              }}
             >
               {({ register }) => (
                 <>
