@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import '@/styles/globals.css';
+import { AppProvider } from './provider';
 
 export const metadata = {
   title: '시험용 연결 확인',
@@ -9,7 +10,9 @@ export const metadata = {
 const RootLayout = ({ children }: { children: ReactNode }) => {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <AppProvider>{children}</AppProvider>
+      </body>
     </html>
   );
 };
