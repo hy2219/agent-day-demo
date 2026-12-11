@@ -1,4 +1,4 @@
-import { DefaultOptions } from '@tanstack/react-query';
+import { DefaultOptions, UseMutationOptions } from '@tanstack/react-query';
 
 export const queryConfig = {
   queries: {
@@ -11,4 +11,12 @@ export const queryConfig = {
 export type QueryConfig<T extends (...args: never[]) => unknown> = Omit<
   ReturnType<T>,
   'queryFn' | 'queryKey'
+>;
+
+export type MutationConfig<
+  MutationFn extends (...args: never[]) => Promise<unknown>,
+> = UseMutationOptions<
+  Awaited<ReturnType<MutationFn>>,
+  Error,
+  Parameters<MutationFn>[0]
 >;

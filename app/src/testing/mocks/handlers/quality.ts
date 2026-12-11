@@ -7,6 +7,7 @@ import {
 } from '@/features/quality/domain/quality-rules';
 
 import { loadCsvBatches } from '../csv-batches';
+import { readActionItem } from '../action-items-store';
 
 const pageSize = 20;
 
@@ -23,7 +24,12 @@ const readBatches = async (request: Request) => {
   const start = (page - 1) * pageSize;
 
   return HttpResponse.json({
-    data: matchingBatches.slice(start, start + pageSize),
+    data: matchingBatches
+      .slice(start, start + pageSize)
+      .map((batch) => ({
+        ...batch,
+        actionItem: readActionItem(batch.id),
+      })),
     meta: {
       page,
       pageSize,

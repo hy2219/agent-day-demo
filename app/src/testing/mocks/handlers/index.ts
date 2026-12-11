@@ -3,6 +3,7 @@ import { HttpResponse, http } from 'msw';
 import { env } from '@/config/env';
 
 import { connectionHandlers } from './connection';
+import { actionItemHandlers } from './action-items';
 import { qualityHandlers } from './quality';
 
 const denyUnhandledStandInRequests = http.all(
@@ -12,6 +13,7 @@ const denyUnhandledStandInRequests = http.all(
 
 export const handlers = [
   ...connectionHandlers,
+  ...actionItemHandlers,
   ...qualityHandlers,
   denyUnhandledStandInRequests,
 ];

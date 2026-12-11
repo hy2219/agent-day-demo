@@ -133,6 +133,9 @@ export type TableProps<Entry> = {
   columns: TableColumn<Entry>[];
   pagination?: TablePaginationProps;
   getRowClassName?: (entry: Entry) => string | undefined;
+  onRowClick?: (entry: Entry) => void;
+  isRowInteractive?: (entry: Entry) => boolean;
+  getRowAriaLabel?: (entry: Entry) => string | undefined;
   emptyMessage?: React.ReactNode;
 };
 
@@ -141,6 +144,9 @@ export const Table = <Entry extends { id: string }>({
   columns,
   pagination,
   getRowClassName,
+  onRowClick,
+  isRowInteractive,
+  getRowAriaLabel,
   emptyMessage = 'No Entries Found',
 }: TableProps<Entry>) => {
   if (!data.length) {
@@ -164,15 +170,66 @@ export const Table = <Entry extends { id: string }>({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((entry) => (
-            <TableRow key={entry.id} className={getRowClassName?.(entry)}>
-              {columns.map(({ Cell, field, title }) => (
-                <TableCell key={title}>
-                  {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
+          {data.map((entry) => {
+            const interactive = isRowInteractive?.(entry) ?? false;
+            const activate = (element: HTMLElement) => {
+              if (!interactive) return;
+
+              element.focus();
+              onRowClick?.(entry);
+            };
+
+            return (
+              <TableRow
+                key={entry.id}
+                className={getRowClassName?.(entry)}
+                tabIndex={interactive ? 0 : undefined}
+                aria-label={
+                  interactive ? getRowAriaLabel?.(entry) : undefined
+                }
+                onClick={
+                  interactive
+                    ? (event) => {
+                        const nestedControl = (
+                          event.target as HTMLElement
+                        ).closest(
+                          'a,button,input,select,textarea,[role="button"],[tabindex]:not(tr)',
+                        );
+
+                        if (nestedControl) return;
+                        activate(event.currentTarget);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  interactive
+                    ? (event) => {
+                        const nestedControl = (
+                          event.target as HTMLElement
+                        ).closest(
+                          'a,button,input,select,textarea,[role="button"],[tabindex]:not(tr)',
+                        );
+
+                        if (
+                          nestedControl ||
+                          (event.key !== 'Enter' && event.key !== ' ')
+                        ) {
+                          return;
+                        }
+                        event.preventDefault();
+                        activate(event.currentTarget);
+                      }
+                    : undefined
+                }
+              >
+                {columns.map(({ Cell, field, title }) => (
+                  <TableCell key={title}>
+                    {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })}
         </TableBody>
       </TableElement>
 

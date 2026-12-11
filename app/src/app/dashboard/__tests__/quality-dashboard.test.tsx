@@ -1,4 +1,6 @@
 import { renderToString } from 'react-dom/server';
+import { HttpResponse, http } from 'msw';
+import { NextRequest } from 'next/server';
 import {
   dehydrate,
   HydrationBoundary,
@@ -7,6 +9,7 @@ import {
 import { afterEach, expect, test, vi } from 'vitest';
 
 import { AppProvider } from '@/app/provider';
+import { env } from '@/config/env';
 import { getBatchesQueryOptions } from '@/features/quality/api/get-batches';
 import { getSummaryQueryOptions } from '@/features/quality/api/get-summary';
 import { createQualityReadFailureScenario } from '@/testing/mocks/handlers/quality';
@@ -19,11 +22,101 @@ import {
   within,
 } from '@/testing/test-utils';
 
+import { POST as createActionItem } from '../../api/action-items/route';
 import { QualityDashboard } from '../_components/quality-dashboard';
 
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+});
+
+test('should open the action drawer from a risk batch row without inline row buttons, save a new action, and show the open badge', async () => {
+  renderApp(<QualityDashboard />);
+
+  const riskCell = await screen.findByRole('cell', { name: 'BATCH-0003' });
+  const riskRow = riskCell.closest('tr');
+  expect(riskRow).not.toBeNull();
+  expect(within(riskRow as HTMLElement).queryByRole('button')).toBeNull();
+  expect(
+    screen.getByText('클릭하여 시정조치 등록'),
+  ).toBeInTheDocument();
+
+  fireEvent.click(riskRow as HTMLElement);
+  expect(
+    await screen.findByRole('dialog', { name: '시정조치 등록' }),
+  ).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('담당자'), {
+    target: { value: '김 품질' },
+  });
+  fireEvent.change(screen.getByLabelText('조치 내용'), {
+    target: { value: '공정 조건을 재확인합니다.' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: '저장' }));
+
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('dialog', { name: '시정조치 등록' }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(within(riskRow as HTMLElement).getByText('열림')).toBeInTheDocument();
+
+  const secondRiskCell = screen.getByRole('cell', { name: 'BATCH-0007' });
+  const secondRiskRow = secondRiskCell.closest('tr') as HTMLElement;
+  fireEvent.click(secondRiskRow);
+
+  const secondDrawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  expect(secondDrawer).toBeInTheDocument();
+  expect(screen.getByLabelText('담당자')).toHaveValue('');
+  expect(screen.getByLabelText('조치 내용')).toHaveValue('');
+
+  fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+  await waitFor(() => expect(secondRiskRow).toHaveFocus());
+});
+
+test('should not forward incoming request headers to the loopback action-item stand-in', async () => {
+  let forwardedHeaders: Headers | undefined;
+  server.use(
+    http.post(
+      `${env.STANDIN_API_URL}/api/action-items`,
+      ({ request }) => {
+        forwardedHeaders = request.headers;
+
+        return HttpResponse.json(
+          {
+            batchId: 'BATCH-0007',
+            assignee: '김 품질',
+            content: '공정 조건을 재확인합니다.',
+            status: 'open',
+          },
+          { status: 201 },
+        );
+      },
+    ),
+  );
+
+  const response = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer external-context',
+        cookie: 'outer-session=private',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        batchId: 'BATCH-0007',
+        assignee: '김 품질',
+        content: '공정 조건을 재확인합니다.',
+        threshold: 4.5,
+      }),
+    }),
+  );
+
+  expect(response.status).toBe(201);
+  expect(forwardedHeaders?.get('cookie')).toBeNull();
+  expect(forwardedHeaders?.get('authorization')).toBeNull();
 });
 
 test('should render four summary cards and the first twenty batches on initial load', async () => {

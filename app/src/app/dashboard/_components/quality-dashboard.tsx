@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Badge } from '@repo/ui/badge';
 import { Button } from '@repo/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/card';
@@ -17,6 +17,7 @@ import {
   isRiskBatch,
 } from '@/features/quality/domain/quality-rules';
 import { useWarningThreshold } from '@/features/quality/hooks/use-warning-threshold';
+import { ActionItemDrawer } from '@/features/quality/components/action-item-drawer';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
 const thresholdInputSchema = z.object({
@@ -32,6 +33,8 @@ export const QualityDashboard = () => {
   const [page, setPage] = useState(1);
   const [riskOnly, setRiskOnly] = useState(false);
   const [isRetryingReads, setIsRetryingReads] = useState(false);
+  const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  const actionDrawerOpenerRef = useRef<HTMLElement | null>(null);
   const [retryingReadFailures, setRetryingReadFailures] = useState({
     batches: false,
     summary: false,
@@ -196,6 +199,9 @@ export const QualityDashboard = () => {
               <label htmlFor="risk-only">위험 배치만</label>
             </div>
           </div>
+          <p className="py-3 text-sm text-muted-foreground">
+            클릭하여 시정조치 등록
+          </p>
         </div>
         {bothReadsFailed ? (
           readError
@@ -218,6 +224,15 @@ export const QualityDashboard = () => {
                 ? 'bg-destructive/10'
                 : undefined
             }
+            isRowInteractive={(entry) =>
+              isRiskBatch(entry.defectRate, warningThreshold)
+            }
+            getRowAriaLabel={(entry) => `${entry.id} 시정조치 등록`}
+            onRowClick={(entry) => {
+              actionDrawerOpenerRef.current =
+                document.activeElement as HTMLElement;
+              setSelectedBatchId(entry.id);
+            }}
             columns={[
               { title: '배치 번호', field: 'id' },
               {
@@ -241,6 +256,16 @@ export const QualityDashboard = () => {
                   <>{entry.downtimePercentage.toFixed(2)}%</>
                 ),
               },
+              {
+                title: '시정조치',
+                field: 'actionItem',
+                Cell: ({ entry }) =>
+                  entry.actionItem ? (
+                    <Badge>열림</Badge>
+                  ) : (
+                    <span className="text-muted-foreground">없음</span>
+                  ),
+              },
             ]}
             pagination={{
               totalPages: batchesQuery.data.meta.totalPages,
@@ -253,6 +278,15 @@ export const QualityDashboard = () => {
           />
         )}
       </section>
+      <ActionItemDrawer
+        batchId={selectedBatchId}
+        threshold={warningThreshold}
+        open={selectedBatchId !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedBatchId(null);
+        }}
+        returnFocusRef={actionDrawerOpenerRef}
+      />
     </main>
   );
 };

@@ -3,6 +3,8 @@ import { env } from '@/config/env';
 type RequestOptions = Readonly<{
   params?: Record<string, string | number | undefined>;
   server?: boolean;
+  body?: unknown;
+  method?: 'GET' | 'POST' | 'PATCH';
 }>;
 
 const browserTimeout = 10_000;
@@ -33,9 +35,16 @@ const request = async <T>(
   const response = await fetch(
     createUrl(path, options.params, options.server),
     {
-    cache: 'no-store',
-    method: 'GET',
-    redirect: 'error',
+      cache: 'no-store',
+      headers: {
+        ...(options.body === undefined
+          ? {}
+          : { 'Content-Type': 'application/json' }),
+      },
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
+      method: options.method ?? 'GET',
+      redirect: 'error',
       signal: AbortSignal.timeout(
         options.server || typeof window === 'undefined'
           ? upstreamTimeout
@@ -53,4 +62,9 @@ const request = async <T>(
 
 export const api = {
   get: request,
+  post: <T>(
+    path: string,
+    body: unknown,
+    options: Omit<RequestOptions, 'body' | 'method'> = {},
+  ) => request<T>(path, { ...options, body, method: 'POST' }),
 };

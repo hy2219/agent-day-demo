@@ -20,6 +20,56 @@ type Entry = {
 
 const columns = [{ title: 'Value', field: 'value' as const }];
 
+test('should support opt-in interactive row click and keyboard activation while leaving non-interactive rows neutral', () => {
+  const onRowClick = vi.fn();
+  const data = [
+    { id: 'interactive', value: 'Interactive' },
+    { id: 'neutral', value: 'Neutral' },
+  ];
+  const columnsWithControl = [
+    { title: 'Value', field: 'value' as const },
+    {
+      title: 'Control',
+      field: 'value' as const,
+      Cell: () => <button type="button">Nested control</button>,
+    },
+  ];
+
+  render(
+    <Table
+      data={data}
+      columns={columnsWithControl}
+      onRowClick={onRowClick}
+      isRowInteractive={(entry) => entry.id === 'interactive'}
+      getRowAriaLabel={(entry) => `Open ${entry.value}`}
+    />,
+  );
+
+  const interactiveRow = screen.getByRole('row', {
+    name: 'Open Interactive',
+  });
+  const neutralRow = screen.getByRole('row', { name: /Neutral/ });
+
+  expect(interactiveRow).toHaveAttribute('tabindex', '0');
+  expect(neutralRow).not.toHaveAttribute('tabindex');
+  expect(neutralRow).not.toHaveAttribute('aria-label');
+
+  fireEvent.click(interactiveRow);
+  fireEvent.keyDown(interactiveRow, { key: 'Enter' });
+  fireEvent.keyDown(interactiveRow, { key: ' ' });
+  fireEvent.click(
+    within(interactiveRow).getByRole('button', { name: 'Nested control' }),
+  );
+  fireEvent.click(neutralRow);
+  fireEvent.keyDown(neutralRow, { key: 'Enter' });
+
+  expect(onRowClick.mock.calls).toEqual([
+    [data[0]],
+    [data[0]],
+    [data[0]],
+  ]);
+});
+
 test('should render the default empty message when omitted and a custom empty message when provided', () => {
   const { rerender } = render(<Table data={[]} columns={columns} />);
 
