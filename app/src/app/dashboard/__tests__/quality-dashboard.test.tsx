@@ -14,6 +14,7 @@ import { getBatchesQueryOptions } from '@/features/quality/api/get-batches';
 import { getSummaryQueryOptions } from '@/features/quality/api/get-summary';
 import { createQualityReadFailureScenario } from '@/testing/mocks/handlers/quality';
 import { server } from '@/testing/mocks/server';
+import { createActionItem as seedActionItem } from '@/testing/mocks/action-items-store';
 import {
   fireEvent,
   renderApp,
@@ -74,6 +75,86 @@ test('should open the action drawer from a risk batch row without inline row but
 
   fireEvent.click(screen.getByRole('button', { name: '닫기' }));
   await waitFor(() => expect(secondRiskRow).toHaveFocus());
+});
+
+test('should edit an existing action, advance status sequentially, and keep existing actions editable in the full list after falling below the threshold', async () => {
+  seedActionItem({
+    batchId: 'BATCH-0003',
+    assignee: '기존 담당자',
+    content: '기존 조치 내용',
+  });
+  renderApp(<QualityDashboard />);
+
+  let riskRow = (
+    await screen.findByRole('cell', { name: 'BATCH-0003' })
+  ).closest('tr') as HTMLElement;
+  expect(within(riskRow).getByText('열림')).toBeInTheDocument();
+
+  fireEvent.click(riskRow);
+  let drawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  expect(within(drawer).getByLabelText('담당자')).toHaveValue(
+    '기존 담당자',
+  );
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '기존 조치 내용',
+  );
+  expect(within(drawer).getByLabelText('상태')).toHaveValue('open');
+
+  fireEvent.change(within(drawer).getByLabelText('담당자'), {
+    target: { value: '김 품질' },
+  });
+  fireEvent.change(within(drawer).getByLabelText('상태'), {
+    target: { value: 'in_progress' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  riskRow = screen
+    .getByRole('cell', { name: 'BATCH-0003' })
+    .closest('tr') as HTMLElement;
+  expect(within(riskRow).getByText('진행')).toBeInTheDocument();
+
+  fireEvent.change(screen.getByRole('textbox', { name: '경고 기준' }), {
+    target: { value: '100' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: '경고 기준 저장' }),
+  );
+  expect(await screen.findByText('0')).toBeInTheDocument();
+
+  riskRow = screen
+    .getByRole('cell', { name: 'BATCH-0003' })
+    .closest('tr') as HTMLElement;
+  fireEvent.click(riskRow);
+  drawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  expect(within(drawer).getByLabelText('상태')).toHaveValue('in_progress');
+  fireEvent.change(within(drawer).getByLabelText('상태'), {
+    target: { value: 'done' },
+  });
+  fireEvent.change(within(drawer).getByLabelText('조치 내용'), {
+    target: { value: '완료 후 상세 내용 보완' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  riskRow = screen
+    .getByRole('cell', { name: 'BATCH-0003' })
+    .closest('tr') as HTMLElement;
+  expect(within(riskRow).getByText('완료')).toBeInTheDocument();
+  expect(within(riskRow).queryByRole('button')).toBeNull();
+
+  fireEvent.click(riskRow);
+  drawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  expect(within(drawer).getByLabelText('상태')).toHaveValue('done');
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '완료 후 상세 내용 보완',
+  );
 });
 
 test('should not forward incoming request headers to the loopback action-item stand-in', async () => {

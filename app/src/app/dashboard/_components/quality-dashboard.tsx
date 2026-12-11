@@ -23,6 +23,11 @@ const numberFormatter = new Intl.NumberFormat('en-US');
 const thresholdInputSchema = z.object({
   threshold: z.string(),
 });
+const actionStatusLabels = {
+  open: '열림',
+  in_progress: '진행',
+  done: '완료',
+} as const;
 
 type SummaryCard = Readonly<{
   title: string;
@@ -110,6 +115,9 @@ export const QualityDashboard = () => {
   const summaryReadFailed =
     summaryQuery.isError || retryingReadFailures.summary;
   const bothReadsFailed = batchesReadFailed && summaryReadFailed;
+  const selectedBatch = batchesQuery.data?.data.find(
+    (entry) => entry.id === selectedBatchId,
+  );
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
@@ -225,9 +233,12 @@ export const QualityDashboard = () => {
                 : undefined
             }
             isRowInteractive={(entry) =>
+              Boolean(entry.actionItem) ||
               isRiskBatch(entry.defectRate, warningThreshold)
             }
-            getRowAriaLabel={(entry) => `${entry.id} 시정조치 등록`}
+            getRowAriaLabel={(entry) =>
+              `${entry.id} 시정조치 ${entry.actionItem ? '수정' : '등록'}`
+            }
             onRowClick={(entry) => {
               actionDrawerOpenerRef.current =
                 document.activeElement as HTMLElement;
@@ -261,7 +272,7 @@ export const QualityDashboard = () => {
                 field: 'actionItem',
                 Cell: ({ entry }) =>
                   entry.actionItem ? (
-                    <Badge>열림</Badge>
+                    <Badge>{actionStatusLabels[entry.actionItem.status]}</Badge>
                   ) : (
                     <span className="text-muted-foreground">없음</span>
                   ),
@@ -279,7 +290,9 @@ export const QualityDashboard = () => {
         )}
       </section>
       <ActionItemDrawer
+        key={selectedBatchId ?? 'closed'}
         batchId={selectedBatchId}
+        actionItem={selectedBatch?.actionItem ?? null}
         threshold={warningThreshold}
         open={selectedBatchId !== null}
         onOpenChange={(open) => {

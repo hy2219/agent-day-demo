@@ -5,7 +5,10 @@ import { env } from '@/config/env';
 import { isRiskBatch } from '@/features/quality/domain/quality-rules';
 
 import { loadCsvBatches } from '../csv-batches';
-import { createActionItem } from '../action-items-store';
+import {
+  createActionItem,
+  updateActionItem,
+} from '../action-items-store';
 
 const actionItemInputSchema = z
   .object({
@@ -46,7 +49,45 @@ const createActionItemsHandler = (origin: string) =>
     );
   });
 
+const updateActionItemInputSchema = z
+  .object({
+    assignee: z.string().trim().min(1),
+    content: z.string().trim().min(1),
+    status: z.enum(['open', 'in_progress', 'done']),
+    expectedVersion: z.number().int().positive(),
+  })
+  .strict();
+
+const updateActionItemsHandler = (origin: string) =>
+  http.patch(
+    `${origin}/api/action-items/:batchId`,
+    async ({ params, request }) => {
+      const result = updateActionItemInputSchema.safeParse(
+        await request.json(),
+      );
+      const batchId = String(params.batchId);
+
+      if (!result.success) {
+        return HttpResponse.json(
+          { message: '잘못된 시정조치 수정 요청입니다.' },
+          { status: 400 },
+        );
+      }
+
+      const actionItem = updateActionItem(batchId, result.data);
+
+      return actionItem
+        ? HttpResponse.json(actionItem)
+        : HttpResponse.json(
+            { message: '시정조치를 수정하지 못했습니다.' },
+            { status: 409 },
+          );
+    },
+  );
+
 export const actionItemHandlers = [
   createActionItemsHandler(env.STANDIN_API_URL),
   createActionItemsHandler('*'),
+  updateActionItemsHandler(env.STANDIN_API_URL),
+  updateActionItemsHandler('*'),
 ];
