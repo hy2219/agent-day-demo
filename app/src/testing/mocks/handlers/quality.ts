@@ -23,12 +23,15 @@ const readBatches = async (request: Request) => {
   const totalPages = Math.ceil(matchingBatches.length / pageSize);
   const start = (page - 1) * pageSize;
 
+  const matchingPage = matchingBatches.slice(start, start + pageSize);
+  const actionItems = await Promise.all(
+    matchingPage.map(({ id }) => readActionItem(id)),
+  );
+
   return HttpResponse.json({
-    data: matchingBatches
-      .slice(start, start + pageSize)
-      .map((batch) => ({
+    data: matchingPage.map((batch, index) => ({
         ...batch,
-        actionItem: readActionItem(batch.id),
+        actionItem: actionItems[index],
       })),
     meta: {
       page,

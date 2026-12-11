@@ -40,7 +40,7 @@ const createActionItemsHandler = (origin: string) =>
     }
 
     return HttpResponse.json(
-      createActionItem({
+      await createActionItem({
         batchId: result.data.batchId,
         assignee: result.data.assignee,
         content: result.data.content,
@@ -74,7 +74,7 @@ const updateActionItemsHandler = (origin: string) =>
         );
       }
 
-      const actionItem = updateActionItem(batchId, result.data);
+      const actionItem = await updateActionItem(batchId, result.data);
 
       return actionItem
         ? HttpResponse.json(actionItem)

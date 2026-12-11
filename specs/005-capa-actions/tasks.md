@@ -13,7 +13,8 @@
 
 ### AC-3
 
-- [ ] T003 Red: `should persist created and updated action items atomically to the isolated JSON store and restore the latest record after a stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts` (ref: `app/src/app/api/batches/__tests__/quality-routes.test.ts`)
+- [ ] T003 Guard: `should persist created and updated action items atomically to the isolated JSON store and restore the latest record after a stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts` (ref: `app/src/app/api/batches/__tests__/quality-routes.test.ts`)
+- [ ] T009 Red: `should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts` (ref: `app/src/app/api/batches/__tests__/quality-routes.test.ts`)
 
 ### AC-4
 
