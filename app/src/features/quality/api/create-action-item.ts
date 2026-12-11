@@ -7,9 +7,13 @@ import { api, ApiError } from '@/lib/api-client';
 import { MutationConfig } from '@/lib/react-query';
 import { ActionItem } from '@/types/api';
 
+export const actionItemBatchIdSchema = z
+  .string()
+  .regex(/^BATCH-\d{4}$/);
+
 export const createActionItemInputSchema = z
   .object({
-    batchId: z.string().regex(/^BATCH-\d{4}$/),
+    batchId: actionItemBatchIdSchema,
     assignee: z
       .string()
       .trim()
@@ -22,41 +26,53 @@ export const createActionItemInputSchema = z
   })
   .strict();
 
+export const actionItemSchema = z
+  .object({
+    batchId: actionItemBatchIdSchema,
+    assignee: z.string(),
+    content: z.string(),
+    status: z.enum(['open', 'in_progress', 'done']),
+    version: z.number().int().positive(),
+    updatedAt: z.string().datetime(),
+  })
+  .strip();
+
 export type CreateActionItemInput = z.infer<
   typeof createActionItemInputSchema
 >;
 
-export const actionItemConflictErrorSchema = z
-  .object({
-    status: z.literal(409),
-    body: z
-      .object({
-        code: z.literal('ACTION_ITEM_CONFLICT'),
-        message: z.string(),
-        latestActionItem: z
-          .object({
-            batchId: z.string(),
-            assignee: z.string(),
-            content: z.string(),
-            status: z.enum(['open', 'in_progress', 'done']),
-            version: z.number().int().positive(),
-            updatedAt: z.string().datetime(),
-          })
-          .strict(),
-      }),
-  })
-  .strict()
-  .transform(({ body }) => ({
-    code: body.code,
-    message:
-      '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
-    latestActionItem: body.latestActionItem,
-  }));
+export const actionItemForBatchSchema = (batchId: string) =>
+  actionItemSchema.extend({ batchId: z.literal(batchId) });
 
-export const parseActionItemConflictError = (error: unknown) => {
+const actionItemConflictErrorSchema = (batchId?: string) =>
+  z
+    .object({
+      status: z.literal(409),
+      body: z
+        .object({
+          code: z.literal('ACTION_ITEM_CONFLICT'),
+          message: z.string(),
+          latestActionItem: batchId
+            ? actionItemForBatchSchema(batchId)
+            : actionItemSchema,
+        })
+        .strict(),
+    })
+    .strict()
+    .transform(({ body }) => ({
+      code: body.code,
+      message:
+        '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+      latestActionItem: body.latestActionItem,
+    }));
+
+export const parseActionItemConflictError = (
+  error: unknown,
+  batchId?: string,
+) => {
   if (!(error instanceof ApiError)) return null;
 
-  const result = actionItemConflictErrorSchema.safeParse({
+  const result = actionItemConflictErrorSchema(batchId).safeParse({
     status: error.status,
     body: error.responseBody,
   });

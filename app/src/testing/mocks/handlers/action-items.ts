@@ -100,10 +100,18 @@ const updateActionItemsHandler = (origin: string) =>
   http.patch(
     `${origin}/api/action-items/:batchId`,
     async ({ params, request }) => {
+      const batchId = String(params.batchId);
+
+      if (!/^BATCH-\d{4}$/.test(batchId)) {
+        return HttpResponse.json(
+          { message: '잘못된 시정조치 수정 요청입니다.' },
+          { status: 400 },
+        );
+      }
+
       const result = updateActionItemInputSchema.safeParse(
         await request.json(),
       );
-      const batchId = String(params.batchId);
 
       if (!result.success) {
         return HttpResponse.json(

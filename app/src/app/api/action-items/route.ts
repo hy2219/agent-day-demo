@@ -1,53 +1,55 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 
 import {
+  actionItemForBatchSchema,
   createActionItemInputSchema,
   parseActionItemConflictError,
   parseActionItemIneligibleError,
 } from '@/features/quality/api/create-action-item';
+import {
+  actionItemNoStoreJson,
+  hasJsonContentType,
+} from '@/lib/action-item-route';
 import { api } from '@/lib/api-client';
 
 export const POST = async (request: NextRequest) => {
   let input;
 
   try {
+    if (!hasJsonContentType(request)) throw new Error();
     input = createActionItemInputSchema.parse(await request.json());
   } catch {
-    return NextResponse.json(
+    return actionItemNoStoreJson(
       { message: '잘못된 시정조치 등록 요청입니다.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      400,
     );
   }
 
   try {
-    const actionItem = await api.post('/api/action-items', input, {
-      server: true,
-    });
+    const actionItem = actionItemForBatchSchema(input.batchId).parse(
+      await api.post('/api/action-items', input, {
+        server: true,
+      }),
+    );
 
-    return NextResponse.json(actionItem, {
-      status: 201,
-      headers: { 'Cache-Control': 'no-store' },
-    });
+    return actionItemNoStoreJson(actionItem, 201);
   } catch (error) {
-    const conflictError = parseActionItemConflictError(error);
+    const conflictError = parseActionItemConflictError(
+      error,
+      input.batchId,
+    );
     const ineligibleError = parseActionItemIneligibleError(error);
 
     if (conflictError) {
-      return NextResponse.json(conflictError, {
-        status: 409,
-        headers: { 'Cache-Control': 'no-store' },
-      });
+      return actionItemNoStoreJson(conflictError, 409);
     }
     if (ineligibleError) {
-      return NextResponse.json(ineligibleError, {
-        status: 422,
-        headers: { 'Cache-Control': 'no-store' },
-      });
+      return actionItemNoStoreJson(ineligibleError, 422);
     }
 
-    return NextResponse.json(
+    return actionItemNoStoreJson(
       { message: '시정조치를 등록하지 못했습니다.' },
-      { status: 502, headers: { 'Cache-Control': 'no-store' } },
+      502,
     );
   }
 };

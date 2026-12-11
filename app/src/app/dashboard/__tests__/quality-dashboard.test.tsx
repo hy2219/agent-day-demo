@@ -335,7 +335,7 @@ test('should keep the drawer open and show Korean validation messages for blank 
 
   expect(
     await within(updateDrawer).findByText(
-      '상태는 열림 → 진행 → 완료 순서로만 바꿀 수 있습니다.',
+      '시정조치를 저장하지 못했습니다. 다시 시도해 주세요.',
     ),
   ).toBeInTheDocument();
   expect(updateDrawer).toBeInTheDocument();
@@ -414,7 +414,6 @@ test('should preserve update drafts across repeated conflicts and resave deliber
               message:
                 '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
               latestActionItem: updateLatest,
-              detail: 'private version comparison',
             },
             { status: 409 },
           );
@@ -944,6 +943,8 @@ test('should not forward incoming request headers to the loopback action-item st
             assignee: '김 품질',
             content: '공정 조건을 재확인합니다.',
             status: 'open',
+            version: 1,
+            updatedAt: '2026-12-11T08:00:00.000Z',
           },
           { status: 201 },
         );

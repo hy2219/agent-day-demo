@@ -1,10 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 
-import { parseActionItemConflictError } from '@/features/quality/api/create-action-item';
+import {
+  actionItemBatchIdSchema,
+  actionItemForBatchSchema,
+  parseActionItemConflictError,
+} from '@/features/quality/api/create-action-item';
 import {
   parseActionItemTransitionError,
   updateActionItemInputSchema,
 } from '@/features/quality/api/update-action-item';
+import {
+  actionItemNoStoreJson,
+  hasJsonContentType,
+} from '@/lib/action-item-route';
 import { api } from '@/lib/api-client';
 
 type RouteContext = {
@@ -16,47 +24,43 @@ export const PATCH = async (
   context: RouteContext,
 ) => {
   let input;
+  let batchId;
 
   try {
+    if (!hasJsonContentType(request)) throw new Error();
+    batchId = actionItemBatchIdSchema.parse(
+      (await context.params).batchId,
+    );
     input = updateActionItemInputSchema.parse(await request.json());
   } catch {
-    return NextResponse.json(
+    return actionItemNoStoreJson(
       { message: '잘못된 시정조치 수정 요청입니다.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      400,
     );
   }
 
   try {
-    const { batchId } = await context.params;
-    const actionItem = await api.patch(
-      `/api/action-items/${batchId}`,
-      input,
-      { server: true },
+    const actionItem = actionItemForBatchSchema(batchId).parse(
+      await api.patch(`/api/action-items/${batchId}`, input, {
+        server: true,
+      }),
     );
 
-    return NextResponse.json(actionItem, {
-      headers: { 'Cache-Control': 'no-store' },
-    });
+    return actionItemNoStoreJson(actionItem, 200);
   } catch (error) {
-    const conflictError = parseActionItemConflictError(error);
+    const conflictError = parseActionItemConflictError(error, batchId);
     const transitionError = parseActionItemTransitionError(error);
 
     if (conflictError) {
-      return NextResponse.json(conflictError, {
-        status: 409,
-        headers: { 'Cache-Control': 'no-store' },
-      });
+      return actionItemNoStoreJson(conflictError, 409);
     }
     if (transitionError) {
-      return NextResponse.json(transitionError, {
-        status: 422,
-        headers: { 'Cache-Control': 'no-store' },
-      });
+      return actionItemNoStoreJson(transitionError, 422);
     }
 
-    return NextResponse.json(
+    return actionItemNoStoreJson(
       { message: '시정조치를 수정하지 못했습니다.' },
-      { status: 502, headers: { 'Cache-Control': 'no-store' } },
+      502,
     );
   }
 };

@@ -32,11 +32,14 @@ export type UpdateActionItemInput = z.infer<
 export const actionItemTransitionErrorSchema = z
   .object({
     status: z.literal(422),
-    body: z.object({
-      code: z.literal(ACTION_ITEM_TRANSITION_ERROR_CODE),
-      message: z.string(),
-    }),
+    body: z
+      .object({
+        code: z.literal(ACTION_ITEM_TRANSITION_ERROR_CODE),
+        message: z.literal(ACTION_ITEM_TRANSITION_ERROR_MESSAGE),
+      })
+      .strict(),
   })
+  .strict()
   .transform(() => ({
     code: ACTION_ITEM_TRANSITION_ERROR_CODE,
     message: ACTION_ITEM_TRANSITION_ERROR_MESSAGE,

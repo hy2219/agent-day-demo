@@ -1,8 +1,11 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { HttpResponse, http } from 'msw';
 import { NextRequest } from 'next/server';
 import { expect, test } from 'vitest';
 
+import { env } from '@/config/env';
+import { server } from '@/testing/mocks/server';
 import {
   createActionItemsStore,
   getActionItemsStorePathForTest,
@@ -12,13 +15,16 @@ import {
 
 import { GET as getBatches } from '../../batches/route';
 import { PATCH as updateActionItem } from '../[batchId]/route';
+import * as actionItemByBatchRoute from '../[batchId]/route';
 import { POST as createActionItem } from '../route';
+import * as actionItemRoute from '../route';
 
 test('should serialize concurrent creates and updates on the same batch and return 409 with the latest record instead of blindly overwriting', async () => {
   const concurrentCreateResponses = await Promise.all([
     createActionItem(
       new NextRequest('http://localhost/api/action-items', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           batchId: 'BATCH-0003',
           assignee: '첫 등록 담당자',
@@ -30,6 +36,7 @@ test('should serialize concurrent creates and updates on the same batch and retu
     createActionItem(
       new NextRequest('http://localhost/api/action-items', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           batchId: 'BATCH-0003',
           assignee: '경쟁 등록 담당자',
@@ -60,6 +67,7 @@ test('should serialize concurrent creates and updates on the same batch and retu
     updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0003', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '첫 수정 담당자',
           content: '첫 수정 조치',
@@ -72,6 +80,7 @@ test('should serialize concurrent creates and updates on the same batch and retu
     updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0003', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '경쟁 수정 담당자',
           content: '경쟁 수정 조치',
@@ -111,6 +120,7 @@ test('should serialize concurrent creates and updates on the same batch and retu
     failedCreateResponse = await createActionItem(
       new NextRequest('http://localhost/api/action-items', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           batchId: 'BATCH-0007',
           assignee: '실패 담당자',
@@ -122,6 +132,7 @@ test('should serialize concurrent creates and updates on the same batch and retu
     failedUpdateResponse = await updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0003', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '실패 수정 담당자',
           content: '실패 수정 조치',
@@ -164,6 +175,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const openCreateResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0003',
         assignee: '열림 담당자',
@@ -175,6 +187,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const progressCreateResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0007',
         assignee: '진행 담당자',
@@ -187,6 +200,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const progressAdvanceResponse = await updateActionItem(
     new NextRequest('http://localhost/api/action-items/BATCH-0007', {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         assignee: '진행 담당자',
         content: '진행 조치',
@@ -199,6 +213,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const doneCreateResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0019',
         assignee: '완료 담당자',
@@ -211,6 +226,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const doneProgressResponse = await updateActionItem(
     new NextRequest('http://localhost/api/action-items/BATCH-0019', {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         assignee: '완료 담당자',
         content: '완료 조치',
@@ -224,6 +240,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
   const doneAdvanceResponse = await updateActionItem(
     new NextRequest('http://localhost/api/action-items/BATCH-0019', {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         assignee: '완료 담당자',
         content: '완료 조치',
@@ -243,6 +260,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
     updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0003', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '바뀐 열림 담당자',
           content: '바뀐 열림 조치',
@@ -255,6 +273,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
     updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0007', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '바뀐 진행 담당자',
           content: '바뀐 진행 조치',
@@ -267,6 +286,7 @@ test('should reject skipped and reversed PATCH status transitions without changi
     updateActionItem(
       new NextRequest('http://localhost/api/action-items/BATCH-0019', {
         method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           assignee: '바뀐 완료 담당자',
           content: '바뀐 완료 조치',
@@ -307,6 +327,7 @@ test('should reject creating a new action for a non-risk batch or nonexistent ba
       createActionItem(
         new NextRequest('http://localhost/api/action-items', {
           method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             batchId,
             assignee: '김 품질',
@@ -340,6 +361,7 @@ test('should persist created and updated action items atomically to the isolated
   const createResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0003',
         assignee: '김민수',
@@ -353,6 +375,7 @@ test('should persist created and updated action items atomically to the isolated
   const updateResponse = await updateActionItem(
     new NextRequest('http://localhost/api/action-items/BATCH-0003', {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         assignee: '박지현',
         content: '공정 조건 재측정과 출하 보류',
@@ -396,6 +419,7 @@ test('should reload the latest created and updated action item from an independe
   const createFirstResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0007',
         assignee: '이수진',
@@ -409,6 +433,7 @@ test('should reload the latest created and updated action item from an independe
   const createLatestResponse = await createActionItem(
     new NextRequest('http://localhost/api/action-items', {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         batchId: 'BATCH-0003',
         assignee: '김민수',
@@ -421,6 +446,7 @@ test('should reload the latest created and updated action item from an independe
   const updateLatestResponse = await updateActionItem(
     new NextRequest('http://localhost/api/action-items/BATCH-0003', {
       method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         assignee: '박지현',
         content: '공정 조건 재측정과 출하 보류',
@@ -460,4 +486,539 @@ test('should reload the latest created and updated action item from an independe
   expect(
     list.data.find(({ id }: { id: string }) => id === 'BATCH-0003'),
   ).toMatchObject({ actionItem: updatedLatest });
+});
+
+test('should validate action-item API contracts with no-store headers, hide stand-in details on failure, and deny disallowed action-item stand-in requests with 403', async () => {
+  const expectedCreated = {
+    batchId: 'BATCH-0003',
+    assignee: '김 품질',
+    content: '공정 조건을 재확인합니다.',
+    status: 'open',
+    version: 1,
+    updatedAt: '2026-12-11T08:00:00.000Z',
+  };
+  const expectedUpdated = {
+    ...expectedCreated,
+    assignee: '박 품질',
+    content: '공정 조건을 재측정했습니다.',
+    status: 'in_progress',
+    version: 2,
+    updatedAt: '2026-12-11T08:01:00.000Z',
+  };
+  let forwardedCreateHeaders: Headers | undefined;
+  let forwardedUpdateHeaders: Headers | undefined;
+  const forwardedUpdateIds: string[] = [];
+
+  server.use(
+    http.post(
+      `${env.STANDIN_API_URL}/api/action-items`,
+      ({ request }) => {
+        forwardedCreateHeaders = new Headers(request.headers);
+
+        return HttpResponse.json({
+          ...expectedCreated,
+          internal: 'stand-in-only create detail',
+        });
+      },
+    ),
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      ({ params, request }) => {
+        forwardedUpdateHeaders = new Headers(request.headers);
+        forwardedUpdateIds.push(String(params.batchId));
+
+        return HttpResponse.json({
+          ...expectedUpdated,
+          internal: 'stand-in-only update detail',
+        });
+      },
+    ),
+  );
+
+  const createResponse = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer private-value',
+        Cookie: 'codespace=private-cookie',
+        'Content-Type': 'application/json; charset=utf-8',
+        'X-Incoming-Only': 'private-header',
+      },
+      body: JSON.stringify({
+        batchId: expectedCreated.batchId,
+        assignee: expectedCreated.assignee,
+        content: expectedCreated.content,
+        threshold: 4.5,
+      }),
+    }),
+  );
+  const updateResponse = await updateActionItem(
+    new NextRequest(
+      'http://localhost/api/action-items/BATCH-0003',
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: 'Bearer private-value',
+          Cookie: 'codespace=private-cookie',
+          'Content-Type': 'application/json',
+          'X-Incoming-Only': 'private-header',
+        },
+        body: JSON.stringify({
+          assignee: expectedUpdated.assignee,
+          content: expectedUpdated.content,
+          status: expectedUpdated.status,
+          expectedVersion: expectedCreated.version,
+        }),
+      },
+    ),
+    { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+  );
+
+  expect(createResponse.status).toBe(201);
+  expect(updateResponse.status).toBe(200);
+  expect(await createResponse.json()).toStrictEqual(expectedCreated);
+  expect(await updateResponse.json()).toStrictEqual(expectedUpdated);
+  expect(createResponse.headers.get('Cache-Control')).toBe('no-store');
+  expect(updateResponse.headers.get('Cache-Control')).toBe('no-store');
+  expect(forwardedCreateHeaders?.get('authorization')).toBeNull();
+  expect(forwardedCreateHeaders?.get('cookie')).toBeNull();
+  expect(forwardedCreateHeaders?.get('x-incoming-only')).toBeNull();
+  expect(forwardedUpdateHeaders?.get('authorization')).toBeNull();
+  expect(forwardedUpdateHeaders?.get('cookie')).toBeNull();
+  expect(forwardedUpdateHeaders?.get('x-incoming-only')).toBeNull();
+
+  const malformedCreateResponses = await Promise.all([
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: '김 품질',
+          content: '조치',
+          threshold: 4.5,
+        }),
+      }),
+    ),
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: '김 품질',
+          content: '조치',
+          threshold: 4.5,
+        }),
+      }),
+    ),
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: '김 품질',
+          content: '조치',
+          threshold: 4.5,
+          unexpected: true,
+        }),
+      }),
+    ),
+  ]);
+  const malformedUpdateResponses = await Promise.all([
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '김 품질',
+          content: '조치',
+          status: 'in_progress',
+          expectedVersion: 1,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          assignee: '김 품질',
+          content: '조치',
+          status: 'in_progress',
+          expectedVersion: 1,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignee: '김 품질',
+          content: '조치',
+          status: 'in_progress',
+          expectedVersion: 1,
+          unexpected: true,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+  ]);
+  const invalidPathIds = ['BATCH-003', 'BATCH-00003', 'BATCH-ABCD'];
+  const invalidPathResponses = await Promise.all(
+    invalidPathIds.map((batchId) =>
+      updateActionItem(
+        new NextRequest(
+          `http://localhost/api/action-items/${batchId}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              assignee: '김 품질',
+              content: '조치',
+              status: 'in_progress',
+              expectedVersion: 1,
+            }),
+          },
+        ),
+        { params: Promise.resolve({ batchId }) },
+      ),
+    ),
+  );
+
+  expect(
+    [
+      ...malformedCreateResponses,
+      ...malformedUpdateResponses,
+      ...invalidPathResponses,
+    ].map(({ status }) => status),
+  ).toEqual([400, 400, 400, 400, 400, 400, 400, 400, 400]);
+  expect(
+    [
+      ...malformedCreateResponses,
+      ...malformedUpdateResponses,
+      ...invalidPathResponses,
+    ].every(
+      (response) =>
+        response.headers.get('Cache-Control') === 'no-store',
+    ),
+  ).toBe(true);
+  expect(forwardedUpdateIds).toEqual(['BATCH-0003']);
+
+  server.use(
+    http.post(`${env.STANDIN_API_URL}/api/action-items`, () =>
+      HttpResponse.json({ ...expectedCreated, batchId: 'BATCH-0007' }),
+    ),
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      () =>
+        HttpResponse.json({
+          ...expectedUpdated,
+          batchId: 'BATCH-ABCD',
+        }),
+    ),
+  );
+
+  const mismatchedSuccessResponses = await Promise.all([
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: expectedCreated.assignee,
+          content: expectedCreated.content,
+          threshold: 4.5,
+        }),
+      }),
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignee: expectedUpdated.assignee,
+          content: expectedUpdated.content,
+          status: expectedUpdated.status,
+          expectedVersion: expectedCreated.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+  ]);
+
+  expect(mismatchedSuccessResponses.map(({ status }) => status)).toEqual([
+    502, 502,
+  ]);
+
+  server.use(
+    http.post(`${env.STANDIN_API_URL}/api/action-items`, () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_CONFLICT',
+          message: 'malicious stand-in conflict detail',
+          latestActionItem: {
+            ...expectedCreated,
+            batchId: 'BATCH-0007',
+          },
+        },
+        { status: 409 },
+      ),
+    ),
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      () =>
+        HttpResponse.json(
+          {
+            code: 'ACTION_ITEM_CONFLICT',
+            message: 'malicious stand-in conflict detail',
+            latestActionItem: {
+              ...expectedUpdated,
+              batchId: 'BATCH-ABCD',
+            },
+          },
+          { status: 409 },
+        ),
+    ),
+  );
+
+  const invalidConflictBodies = await Promise.all(
+    [
+      await createActionItem(
+        new NextRequest('http://localhost/api/action-items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            batchId: 'BATCH-0003',
+            assignee: expectedCreated.assignee,
+            content: expectedCreated.content,
+            threshold: 4.5,
+          }),
+        }),
+      ),
+      await updateActionItem(
+        new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            assignee: expectedUpdated.assignee,
+            content: expectedUpdated.content,
+            status: expectedUpdated.status,
+            expectedVersion: expectedCreated.version,
+          }),
+        }),
+        { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+      ),
+    ].map(async (response) => ({
+      status: response.status,
+      body: await response.text(),
+    })),
+  );
+
+  expect(invalidConflictBodies.map(({ status }) => status)).toEqual([
+    502, 502,
+  ]);
+  for (const { body } of invalidConflictBodies) {
+    expect(body).not.toContain('malicious');
+    expect(body).not.toContain('private');
+  }
+
+  server.use(
+    http.post(`${env.STANDIN_API_URL}/api/action-items`, () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_CONFLICT',
+          message: 'malicious stand-in conflict detail',
+          latestActionItem: {
+            ...expectedCreated,
+            detail: 'private conflict detail',
+          },
+        },
+        { status: 409 },
+      ),
+    ),
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      () =>
+        HttpResponse.json(
+          {
+            code: 'ACTION_ITEM_CONFLICT',
+            message: 'malicious stand-in conflict detail',
+            latestActionItem: {
+              ...expectedUpdated,
+              detail: 'private conflict detail',
+            },
+          },
+          { status: 409 },
+        ),
+    ),
+  );
+
+  const sanitizedConflicts = await Promise.all([
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          batchId: expectedCreated.batchId,
+          assignee: expectedCreated.assignee,
+          content: expectedCreated.content,
+          threshold: 4.5,
+        }),
+      }),
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assignee: expectedUpdated.assignee,
+          content: expectedUpdated.content,
+          status: expectedUpdated.status,
+          expectedVersion: expectedCreated.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+  ]);
+  const sanitizedConflictBodies = await Promise.all(
+    sanitizedConflicts.map((response) => response.text()),
+  );
+
+  expect(sanitizedConflicts.map(({ status }) => status)).toEqual([
+    409, 409,
+  ]);
+  for (const body of sanitizedConflictBodies) {
+    expect(body).not.toContain('malicious');
+    expect(body).not.toContain('private');
+    expect(body).not.toContain('detail');
+  }
+
+  server.use(
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      () =>
+        HttpResponse.json(
+          {
+            code: 'ACTION_ITEM_INVALID_TRANSITION',
+            message: 'malicious transition detail',
+            detail: 'private transition draft',
+          },
+          { status: 422 },
+        ),
+    ),
+  );
+
+  const maliciousTransitionResponse = await updateActionItem(
+    new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        assignee: expectedUpdated.assignee,
+        content: expectedUpdated.content,
+        status: expectedUpdated.status,
+        expectedVersion: expectedCreated.version,
+      }),
+    }),
+    { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+  );
+  const maliciousTransitionBody = await maliciousTransitionResponse.text();
+
+  expect(maliciousTransitionResponse.status).toBe(502);
+  expect(maliciousTransitionBody).not.toContain('malicious');
+  expect(maliciousTransitionBody).not.toContain('private');
+
+  server.use(
+    http.post(`${env.STANDIN_API_URL}/api/action-items`, () =>
+      HttpResponse.json(
+        {
+          message: 'internal stand-in failed',
+          detail: `${env.STANDIN_API_URL} action store failed`,
+        },
+        { status: 503 },
+      ),
+    ),
+    http.patch(
+      `${env.STANDIN_API_URL}/api/action-items/:batchId`,
+      () =>
+        HttpResponse.json(
+          {
+            message: 'internal stand-in failed',
+            detail: `${env.STANDIN_API_URL} action store failed`,
+          },
+          { status: 503 },
+        ),
+    ),
+  );
+
+  const createFailure = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        batchId: 'BATCH-0007',
+        assignee: '김 품질',
+        content: '조치',
+        threshold: 4.5,
+      }),
+    }),
+  );
+  const updateFailure = await updateActionItem(
+    new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        assignee: '김 품질',
+        content: '조치',
+        status: 'in_progress',
+        expectedVersion: 1,
+      }),
+    }),
+    { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+  );
+  const failureBodies = await Promise.all([
+    createFailure.text(),
+    updateFailure.text(),
+  ]);
+
+  expect([createFailure.status, updateFailure.status]).toEqual([
+    502, 502,
+  ]);
+  expect([createFailure, updateFailure].every(
+    (response) => response.headers.get('Cache-Control') === 'no-store',
+  )).toBe(true);
+  expect(failureBodies).toEqual([
+    JSON.stringify({ message: '시정조치를 등록하지 못했습니다.' }),
+    JSON.stringify({ message: '시정조치를 수정하지 못했습니다.' }),
+  ]);
+  for (const body of failureBodies) {
+    expect(body).not.toContain('127.0.0.1');
+    expect(body).not.toContain('3101');
+    expect(body).not.toContain('STANDIN_API_URL');
+    expect(body).not.toContain('internal');
+  }
+
+  expect(Object.keys(actionItemRoute).sort()).toEqual(['POST']);
+  expect(Object.keys(actionItemByBatchRoute).sort()).toEqual(['PATCH']);
+  const disallowedResponses = await Promise.all([
+    fetch(`${env.STANDIN_API_URL}/api/action-items`, {
+      redirect: 'error',
+    }),
+    fetch(`${env.STANDIN_API_URL}/api/action-items/BATCH-0003`, {
+      method: 'DELETE',
+      redirect: 'error',
+    }),
+    fetch(`${env.STANDIN_API_URL}/api/action-items/BATCH-0003`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+      redirect: 'error',
+    }),
+  ]);
+
+  expect(disallowedResponses.map(({ status }) => status)).toEqual([
+    403, 403, 403,
+  ]);
 });
