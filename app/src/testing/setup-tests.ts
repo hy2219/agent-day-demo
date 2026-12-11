@@ -23,7 +23,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   server.resetHandlers();
-  resetActionItems();
+  await resetActionItems();
   await rm(actionItemsTestDirectory, { recursive: true, force: true });
 });
 afterAll(() => server.close());

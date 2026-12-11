@@ -32,9 +32,31 @@ afterEach(() => {
 });
 
 test('should open the action drawer from a risk batch row without inline row buttons, save a new action, and show the open badge', async () => {
+  let releaseBatchRefetch: () => void = () => undefined;
+  const batchRefetch = new Promise<void>((resolve) => {
+    releaseBatchRefetch = resolve;
+  });
+  const scenario = createQualityReadFailureScenario({
+    batchDelay: (_request, attempt) =>
+      attempt === 2 ? batchRefetch : 0,
+  });
+  server.use(...scenario.handlers);
+  const observedDrawerTitles: string[] = [];
+  const observer = new MutationObserver(() => {
+    const title = document.querySelector('[role="dialog"] h2')?.textContent;
+
+    if (title) observedDrawerTitles.push(title);
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
   renderApp(<QualityDashboard />);
 
-  const riskCell = await screen.findByRole('cell', { name: 'BATCH-0003' });
+  const table = await screen.findByRole('table');
+  const riskCell = within(table).getByRole('cell', { name: 'BATCH-0003' });
   const riskRow = riskCell.closest('tr');
   expect(riskRow).not.toBeNull();
   expect(within(riskRow as HTMLElement).queryByRole('button')).toBeNull();
@@ -55,11 +77,19 @@ test('should open the action drawer from a risk batch row without inline row but
   });
   fireEvent.click(screen.getByRole('button', { name: '저장' }));
 
+  await waitFor(() => expect(scenario.getBatchRequestCount(1, false)).toBe(2));
+  expect(
+    screen.getByRole('dialog', { name: '시정조치 등록' }),
+  ).toBeInTheDocument();
+  releaseBatchRefetch();
+
   await waitFor(() =>
     expect(
       screen.queryByRole('dialog', { name: '시정조치 등록' }),
     ).not.toBeInTheDocument(),
   );
+  observer.disconnect();
+  expect(observedDrawerTitles).not.toContain('시정조치 수정');
   expect(within(riskRow as HTMLElement).getByText('열림')).toBeInTheDocument();
 
   const secondRiskCell = screen.getByRole('cell', { name: 'BATCH-0007' });
@@ -78,7 +108,7 @@ test('should open the action drawer from a risk batch row without inline row but
 });
 
 test('should edit an existing action, advance status sequentially, and keep existing actions editable in the full list after falling below the threshold', async () => {
-  seedActionItem({
+  await seedActionItem({
     batchId: 'BATCH-0003',
     assignee: '기존 담당자',
     content: '기존 조치 내용',
@@ -122,9 +152,11 @@ test('should edit an existing action, advance status sequentially, and keep exis
   fireEvent.click(
     screen.getByRole('button', { name: '경고 기준 저장' }),
   );
-  expect(await screen.findByText('0')).toBeInTheDocument();
+  const summary = await screen.findByRole('region', { name: '품질 요약' });
+  expect(await within(summary).findByText('0')).toBeInTheDocument();
 
-  riskRow = screen
+  const allBatchTable = await screen.findByRole('table');
+  riskRow = within(allBatchTable)
     .getByRole('cell', { name: 'BATCH-0003' })
     .closest('tr') as HTMLElement;
   fireEvent.click(riskRow);
@@ -203,8 +235,8 @@ test('should not forward incoming request headers to the loopback action-item st
 test('should render four summary cards and the first twenty batches on initial load', async () => {
   renderApp(<QualityDashboard />);
 
-  await screen.findByRole('heading', { name: '전체 배치 수' });
-  const summary = screen.getByRole('region', { name: '품질 요약' });
+  const summary = await screen.findByRole('region', { name: '품질 요약' });
+  await within(summary).findByRole('heading', { name: '전체 배치 수' });
 
   expect(
     within(summary).getByRole('heading', { name: '전체 배치 수' }),
@@ -225,7 +257,9 @@ test('should render four summary cards and the first twenty batches on initial l
   ).toBeInTheDocument();
   expect(within(summary).getByText('2.50%')).toBeInTheDocument();
 
-  const batchList = screen.getByRole('region', { name: '배치 품질 목록' });
+  const batchList = await screen.findByRole('region', {
+    name: '배치 품질 목록',
+  });
   const table = within(batchList).getByRole('table');
   const rows = within(table).getAllByRole('row');
 
@@ -524,7 +558,7 @@ test('should keep healthy batches visible while retrying only a failed summary r
   const summary = await screen.findByRole('region', {
     name: '품질 요약',
   });
-  const batchList = screen.getByRole('region', {
+  const batchList = await screen.findByRole('region', {
     name: '배치 품질 목록',
   });
 

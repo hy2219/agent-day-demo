@@ -18,6 +18,7 @@ import {
 } from '@/features/quality/domain/quality-rules';
 import { useWarningThreshold } from '@/features/quality/hooks/use-warning-threshold';
 import { ActionItemDrawer } from '@/features/quality/components/action-item-drawer';
+import { ActionItem } from '@/types/api';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
 const thresholdInputSchema = z.object({
@@ -38,7 +39,10 @@ export const QualityDashboard = () => {
   const [page, setPage] = useState(1);
   const [riskOnly, setRiskOnly] = useState(false);
   const [isRetryingReads, setIsRetryingReads] = useState(false);
-  const [selectedBatchId, setSelectedBatchId] = useState<string | null>(null);
+  const [selectedBatch, setSelectedBatch] = useState<{
+    batchId: string;
+    actionItem: ActionItem | null;
+  } | null>(null);
   const actionDrawerOpenerRef = useRef<HTMLElement | null>(null);
   const [retryingReadFailures, setRetryingReadFailures] = useState({
     batches: false,
@@ -115,10 +119,6 @@ export const QualityDashboard = () => {
   const summaryReadFailed =
     summaryQuery.isError || retryingReadFailures.summary;
   const bothReadsFailed = batchesReadFailed && summaryReadFailed;
-  const selectedBatch = batchesQuery.data?.data.find(
-    (entry) => entry.id === selectedBatchId,
-  );
-
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-6">
       <h1 className="text-2xl font-semibold">생산 품질 조회</h1>
@@ -242,7 +242,10 @@ export const QualityDashboard = () => {
             onRowClick={(entry) => {
               actionDrawerOpenerRef.current =
                 document.activeElement as HTMLElement;
-              setSelectedBatchId(entry.id);
+              setSelectedBatch({
+                batchId: entry.id,
+                actionItem: entry.actionItem ?? null,
+              });
             }}
             columns={[
               { title: '배치 번호', field: 'id' },
@@ -290,13 +293,13 @@ export const QualityDashboard = () => {
         )}
       </section>
       <ActionItemDrawer
-        key={selectedBatchId ?? 'closed'}
-        batchId={selectedBatchId}
+        key={selectedBatch?.batchId ?? 'closed'}
+        batchId={selectedBatch?.batchId ?? null}
         actionItem={selectedBatch?.actionItem ?? null}
         threshold={warningThreshold}
-        open={selectedBatchId !== null}
+        open={selectedBatch !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedBatchId(null);
+          if (!open) setSelectedBatch(null);
         }}
         returnFocusRef={actionDrawerOpenerRef}
       />

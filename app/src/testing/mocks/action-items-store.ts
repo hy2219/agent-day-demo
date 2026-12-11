@@ -163,7 +163,8 @@ export const updateActionItem = (
     return actionItem;
   });
 
-export const resetActionItems = () => {
+export const resetActionItems = async () => {
+  await writeQueue;
   reloadActionItemsStoreForTest();
   testFilePath = undefined;
   writeQueue = Promise.resolve();
