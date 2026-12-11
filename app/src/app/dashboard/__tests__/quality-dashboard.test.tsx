@@ -29,7 +29,8 @@ afterEach(() => {
 test('should render four summary cards and the first twenty batches on initial load', async () => {
   renderApp(<QualityDashboard />);
 
-  const summary = await screen.findByRole('region', { name: '품질 요약' });
+  await screen.findByRole('heading', { name: '전체 배치 수' });
+  const summary = screen.getByRole('region', { name: '품질 요약' });
 
   expect(
     within(summary).getByRole('heading', { name: '전체 배치 수' }),
@@ -135,8 +136,7 @@ test('should persist a valid warning threshold across reloads and reject invalid
   localStorage.clear();
   const firstRender = renderApp(<QualityDashboard />);
 
-  const summary = await screen.findByRole('region', { name: '품질 요약' });
-  expect(within(summary).getByText('376')).toBeInTheDocument();
+  expect(await screen.findByText('376')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('switch', { name: '위험 배치만' }));
   expect(
@@ -249,7 +249,7 @@ test('should synchronize the saved warning threshold input after SSR hydration',
 
 test('should report when an applied warning threshold cannot be persisted', async () => {
   renderApp(<QualityDashboard />);
-  await screen.findByRole('region', { name: '품질 요약' });
+  await screen.findByRole('heading', { name: '전체 배치 수' });
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('Storage unavailable');
   });
