@@ -70,6 +70,57 @@ test('should support opt-in interactive row click and keyboard activation while 
   ]);
 });
 
+test('should focus interactive rows, prevent supported key defaults, and ignore other keys without callbacks', () => {
+  const onRowClick = vi.fn();
+
+  const { rerender } = render(
+    <Table
+      data={[{ id: 'interactive', value: 'Interactive' }]}
+      columns={columns}
+      isRowInteractive={() => true}
+      onRowClick={onRowClick}
+    />,
+  );
+  const row = screen.getByRole('row', { name: 'Interactive' });
+  const unrelatedKey = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Escape',
+  });
+  const activationKey = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    key: 'Enter',
+  });
+
+  fireEvent.click(row);
+
+  expect(row).toHaveFocus();
+  expect(row).not.toHaveAttribute('aria-label');
+  expect(row.dispatchEvent(unrelatedKey)).toBe(true);
+  expect(unrelatedKey.defaultPrevented).toBe(false);
+  expect(row.dispatchEvent(activationKey)).toBe(false);
+  expect(activationKey.defaultPrevented).toBe(true);
+  expect(onRowClick).toHaveBeenCalledTimes(2);
+
+  rerender(
+    <Table
+      data={[{ id: 'callback-free', value: 'Callback free' }]}
+      columns={columns}
+      isRowInteractive={() => true}
+      getRowAriaLabel={() => 'Open callback-free row'}
+    />,
+  );
+  const callbackFreeRow = screen.getByRole('row', {
+    name: 'Open callback-free row',
+  });
+
+  fireEvent.click(callbackFreeRow);
+  fireEvent.keyDown(callbackFreeRow, { key: ' ' });
+
+  expect(callbackFreeRow).toHaveFocus();
+});
+
 test('should render the default empty message when omitted and a custom empty message when provided', () => {
   const { rerender } = render(<Table data={[]} columns={columns} />);
 
