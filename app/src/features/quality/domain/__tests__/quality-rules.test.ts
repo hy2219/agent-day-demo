@@ -1,0 +1,63 @@
+import { expect, test } from 'vitest';
+
+import { computeQualitySummary, isRiskBatch } from '../quality-rules';
+
+test('should compute raw arithmetic mean defect rate and downtime percentage across batches', () => {
+  const batches = [
+    {
+      id: 'BATCH-0001',
+      defectRate: 3.121492266688973,
+      downtimePercentage: 0.05234286658251319,
+    },
+    {
+      id: 'BATCH-0002',
+      defectRate: 4.5,
+      downtimePercentage: 4.908308213296495,
+    },
+  ];
+
+  const summary = computeQualitySummary(batches, 4.5);
+
+  expect(summary.averageDefectRate).toBe(
+    (3.121492266688973 + 4.5) / batches.length,
+  );
+  expect(summary.averageDowntimePercentage).toBe(
+    (0.05234286658251319 + 4.908308213296495) / batches.length,
+  );
+});
+
+test('should classify and count risk batches using strict greater-than comparison on pre-rounding defect rates', () => {
+  const batches = [
+    {
+      id: 'BATCH-0001',
+      defectRate: 4.499999,
+      downtimePercentage: 1,
+    },
+    {
+      id: 'BATCH-0002',
+      defectRate: 4.5,
+      downtimePercentage: 2,
+    },
+    {
+      id: 'BATCH-0003',
+      defectRate: 4.500001,
+      downtimePercentage: 3,
+    },
+  ];
+
+  const risks = batches.map((batch) => isRiskBatch(batch.defectRate, 4.5));
+  const summary = computeQualitySummary(batches, 4.5);
+
+  expect(risks).toEqual([false, false, true]);
+  expect(summary.riskBatchCount).toBe(1);
+});
+
+test('should reject an empty batch list instead of returning zero-valued summary metrics', () => {
+  const batches: [] = [];
+
+  const computeEmptySummary = () => computeQualitySummary(batches, 4.5);
+
+  expect(computeEmptySummary).toThrow(
+    'Cannot compute a quality summary from an empty batch list.',
+  );
+});
