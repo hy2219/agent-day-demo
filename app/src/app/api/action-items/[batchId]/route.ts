@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { updateActionItemInputSchema } from '@/features/quality/api/update-action-item';
+import {
+  parseActionItemTransitionError,
+  updateActionItemInputSchema,
+} from '@/features/quality/api/update-action-item';
 import { api } from '@/lib/api-client';
 
 type RouteContext = {
@@ -33,7 +36,16 @@ export const PATCH = async (
     return NextResponse.json(actionItem, {
       headers: { 'Cache-Control': 'no-store' },
     });
-  } catch {
+  } catch (error) {
+    const transitionError = parseActionItemTransitionError(error);
+
+    if (transitionError) {
+      return NextResponse.json(transitionError, {
+        status: 422,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+
     return NextResponse.json(
       { message: '시정조치를 수정하지 못했습니다.' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } },

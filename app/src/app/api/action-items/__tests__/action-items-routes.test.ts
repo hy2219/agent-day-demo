@@ -14,6 +14,145 @@ import { GET as getBatches } from '../../batches/route';
 import { PATCH as updateActionItem } from '../[batchId]/route';
 import { POST as createActionItem } from '../route';
 
+test('should reject skipped and reversed PATCH status transitions without changing stored action items', async () => {
+  const openCreateResponse = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      body: JSON.stringify({
+        batchId: 'BATCH-0003',
+        assignee: '열림 담당자',
+        content: '열림 조치',
+        threshold: 4.5,
+      }),
+    }),
+  );
+  const progressCreateResponse = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      body: JSON.stringify({
+        batchId: 'BATCH-0007',
+        assignee: '진행 담당자',
+        content: '진행 조치',
+        threshold: 4.5,
+      }),
+    }),
+  );
+  const progressCreated = await progressCreateResponse.json();
+  const progressAdvanceResponse = await updateActionItem(
+    new NextRequest('http://localhost/api/action-items/BATCH-0007', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        assignee: '진행 담당자',
+        content: '진행 조치',
+        status: 'in_progress',
+        expectedVersion: progressCreated.version,
+      }),
+    }),
+    { params: Promise.resolve({ batchId: 'BATCH-0007' }) },
+  );
+  const doneCreateResponse = await createActionItem(
+    new NextRequest('http://localhost/api/action-items', {
+      method: 'POST',
+      body: JSON.stringify({
+        batchId: 'BATCH-0019',
+        assignee: '완료 담당자',
+        content: '완료 조치',
+        threshold: 4.5,
+      }),
+    }),
+  );
+  const doneCreated = await doneCreateResponse.json();
+  const doneProgressResponse = await updateActionItem(
+    new NextRequest('http://localhost/api/action-items/BATCH-0019', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        assignee: '완료 담당자',
+        content: '완료 조치',
+        status: 'in_progress',
+        expectedVersion: doneCreated.version,
+      }),
+    }),
+    { params: Promise.resolve({ batchId: 'BATCH-0019' }) },
+  );
+  const doneProgressed = await doneProgressResponse.json();
+  const doneAdvanceResponse = await updateActionItem(
+    new NextRequest('http://localhost/api/action-items/BATCH-0019', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        assignee: '완료 담당자',
+        content: '완료 조치',
+        status: 'done',
+        expectedVersion: doneProgressed.version,
+      }),
+    }),
+    { params: Promise.resolve({ batchId: 'BATCH-0019' }) },
+  );
+  const before = {
+    open: await readActionItem('BATCH-0003'),
+    progress: await readActionItem('BATCH-0007'),
+    done: await readActionItem('BATCH-0019'),
+  };
+
+  const responses = await Promise.all([
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '바뀐 열림 담당자',
+          content: '바뀐 열림 조치',
+          status: 'done',
+          expectedVersion: before.open?.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0007', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '바뀐 진행 담당자',
+          content: '바뀐 진행 조치',
+          status: 'open',
+          expectedVersion: before.progress?.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0007' }) },
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0019', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '바뀐 완료 담당자',
+          content: '바뀐 완료 조치',
+          status: 'in_progress',
+          expectedVersion: before.done?.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0019' }) },
+    ),
+  ]);
+
+  expect(openCreateResponse.status).toBe(201);
+  expect(progressCreateResponse.status).toBe(201);
+  expect(progressAdvanceResponse.status).toBe(200);
+  expect(doneCreateResponse.status).toBe(201);
+  expect(doneProgressResponse.status).toBe(200);
+  expect(doneAdvanceResponse.status).toBe(200);
+  expect(responses.map(({ status }) => status)).toEqual([422, 422, 422]);
+  await Promise.all(
+    responses.map(async (response) => {
+      expect(await response.json()).toStrictEqual({
+        code: 'ACTION_ITEM_INVALID_TRANSITION',
+        message:
+          '상태는 열림 → 진행 → 완료 순서로만 바꿀 수 있습니다.',
+      });
+    }),
+  );
+  expect(await readActionItem('BATCH-0003')).toEqual(before.open);
+  expect(await readActionItem('BATCH-0007')).toEqual(before.progress);
+  expect(await readActionItem('BATCH-0019')).toEqual(before.done);
+});
+
 test('should reject creating a new action for a non-risk batch or nonexistent batch id at the API boundary', async () => {
   const batchIds = ['BATCH-0001', 'BATCH-9999'];
 

@@ -17,6 +17,7 @@ import { server } from '@/testing/mocks/server';
 import {
   createActionItem as seedActionItem,
   readActionItem,
+  updateActionItem as seedUpdateActionItem,
 } from '@/testing/mocks/action-items-store';
 import {
   fireEvent,
@@ -244,6 +245,114 @@ test('should edit an existing action, advance status sequentially, and keep exis
   expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
     '완료 후 상세 내용 보완',
   );
+});
+
+test('should keep the drawer open and show Korean validation messages for blank required fields and invalid status transitions', async () => {
+  await seedActionItem({
+    batchId: 'BATCH-0007',
+    assignee: '기존 담당자',
+    content: '기존 조치 내용',
+  });
+  await seedUpdateActionItem('BATCH-0007', {
+    assignee: '기존 담당자',
+    content: '기존 조치 내용',
+    status: 'in_progress',
+    expectedVersion: 1,
+  });
+  server.use(
+    http.patch('*/api/action-items/BATCH-0007', () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_INVALID_TRANSITION',
+          message:
+            '상태는 열림 → 진행 → 완료 순서로만 바꿀 수 있습니다.',
+          detail: 'raw transition from done to in_progress',
+        },
+        { status: 422 },
+      ),
+    ),
+  );
+  renderApp(<QualityDashboard />);
+
+  const table = await screen.findByRole('table');
+  fireEvent.click(
+    within(table)
+      .getByRole('cell', { name: 'BATCH-0003' })
+      .closest('tr') as HTMLElement,
+  );
+  const createDrawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  fireEvent.change(within(createDrawer).getByLabelText('담당자'), {
+    target: { value: '   ' },
+  });
+  fireEvent.change(within(createDrawer).getByLabelText('조치 내용'), {
+    target: { value: '   ' },
+  });
+  fireEvent.click(
+    within(createDrawer).getByRole('button', { name: '저장' }),
+  );
+
+  expect(
+    await within(createDrawer).findAllByText('필수 입력입니다.'),
+  ).toHaveLength(2);
+  expect(createDrawer).toBeInTheDocument();
+  expect(within(createDrawer).getByLabelText('담당자')).toHaveValue(
+    '   ',
+  );
+  expect(within(createDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '   ',
+  );
+  expect(await readActionItem('BATCH-0003')).toBeNull();
+
+  fireEvent.click(
+    within(createDrawer).getByRole('button', { name: '닫기' }),
+  );
+  await waitFor(() => expect(createDrawer).not.toBeInTheDocument());
+  fireEvent.click(
+    within(table)
+      .getByRole('cell', { name: 'BATCH-0007' })
+      .closest('tr') as HTMLElement,
+  );
+  const updateDrawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  const statusSelect = within(updateDrawer).getByLabelText('상태');
+  expect(
+    within(statusSelect).getAllByRole('option').map((option) =>
+      option.textContent?.trim(),
+    ),
+  ).toEqual(['진행', '완료']);
+  fireEvent.change(within(updateDrawer).getByLabelText('담당자'), {
+    target: { value: '수정 담당자' },
+  });
+  fireEvent.change(within(updateDrawer).getByLabelText('조치 내용'), {
+    target: { value: '측정된 입력값' },
+  });
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', { name: '저장' }),
+  );
+
+  expect(
+    await within(updateDrawer).findByText(
+      '상태는 열림 → 진행 → 완료 순서로만 바꿀 수 있습니다.',
+    ),
+  ).toBeInTheDocument();
+  expect(updateDrawer).toBeInTheDocument();
+  expect(within(updateDrawer).getByLabelText('담당자')).toHaveValue(
+    '수정 담당자',
+  );
+  expect(within(updateDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '측정된 입력값',
+  );
+  expect(within(updateDrawer).getByLabelText('상태')).toHaveValue(
+    'in_progress',
+  );
+  expect(
+    within(updateDrawer).queryByText(
+      'raw transition from done to in_progress',
+    ),
+  ).not.toBeInTheDocument();
 });
 
 test('should not forward incoming request headers to the loopback action-item stand-in', async () => {

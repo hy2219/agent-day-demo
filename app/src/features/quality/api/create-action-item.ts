@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { warningThresholdSchema } from '@/features/quality/api/get-summary';
+import { ACTION_ITEM_REQUIRED_ERROR_MESSAGE } from '@/features/quality/domain/action-item-rules';
 import { api, ApiError } from '@/lib/api-client';
 import { MutationConfig } from '@/lib/react-query';
 import { ActionItem } from '@/types/api';
@@ -9,8 +10,14 @@ import { ActionItem } from '@/types/api';
 export const createActionItemInputSchema = z
   .object({
     batchId: z.string().regex(/^BATCH-\d{4}$/),
-    assignee: z.string().trim().min(1, '필수 입력입니다.'),
-    content: z.string().trim().min(1, '필수 입력입니다.'),
+    assignee: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
+    content: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
     threshold: warningThresholdSchema,
   })
   .strict();

@@ -16,6 +16,7 @@ import {
   useCreateActionItem,
 } from '@/features/quality/api/create-action-item';
 import {
+  parseActionItemTransitionError,
   updateActionItemInputSchema,
   useUpdateActionItem,
 } from '@/features/quality/api/update-action-item';
@@ -43,7 +44,9 @@ export const ActionItemDrawer = ({
   const updateMutation = useUpdateActionItem();
   const mutation = actionItem ? updateMutation : createMutation;
   const { reset } = mutation;
-  const mutationError = parseActionItemIneligibleError(mutation.error);
+  const mutationError =
+    parseActionItemIneligibleError(mutation.error) ??
+    parseActionItemTransitionError(mutation.error);
   const statusLabels: Record<ActionStatus, string> = {
     open: '열림',
     in_progress: '진행',

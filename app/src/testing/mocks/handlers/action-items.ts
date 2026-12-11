@@ -2,19 +2,33 @@ import { HttpResponse, http } from 'msw';
 import { z } from 'zod';
 
 import { env } from '@/config/env';
+import {
+  ACTION_ITEM_REQUIRED_ERROR_MESSAGE,
+  ACTION_ITEM_TRANSITION_ERROR_CODE,
+  ACTION_ITEM_TRANSITION_ERROR_MESSAGE,
+  ActionItemTransitionError,
+  assertValidActionItemTransition,
+} from '@/features/quality/domain/action-item-rules';
 import { isRiskBatch } from '@/features/quality/domain/quality-rules';
 
 import { loadCsvBatches } from '../csv-batches';
 import {
   createActionItem,
+  readActionItem,
   updateActionItem,
 } from '../action-items-store';
 
 const actionItemInputSchema = z
   .object({
     batchId: z.string().regex(/^BATCH-\d{4}$/),
-    assignee: z.string().trim().min(1),
-    content: z.string().trim().min(1),
+    assignee: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
+    content: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
     threshold: z.number().min(0).max(100),
   })
   .strict();
@@ -54,8 +68,14 @@ const createActionItemsHandler = (origin: string) =>
 
 const updateActionItemInputSchema = z
   .object({
-    assignee: z.string().trim().min(1),
-    content: z.string().trim().min(1),
+    assignee: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
+    content: z
+      .string()
+      .trim()
+      .min(1, ACTION_ITEM_REQUIRED_ERROR_MESSAGE),
     status: z.enum(['open', 'in_progress', 'done']),
     expectedVersion: z.number().int().positive(),
   })
@@ -75,6 +95,29 @@ const updateActionItemsHandler = (origin: string) =>
           { message: '잘못된 시정조치 수정 요청입니다.' },
           { status: 400 },
         );
+      }
+
+      const current = await readActionItem(batchId);
+
+      if (current) {
+        try {
+          assertValidActionItemTransition(
+            current.status,
+            result.data.status,
+          );
+        } catch (error) {
+          if (error instanceof ActionItemTransitionError) {
+            return HttpResponse.json(
+              {
+                code: ACTION_ITEM_TRANSITION_ERROR_CODE,
+                message: ACTION_ITEM_TRANSITION_ERROR_MESSAGE,
+              },
+              { status: 422 },
+            );
+          }
+
+          throw error;
+        }
       }
 
       const actionItem = await updateActionItem(batchId, result.data);
