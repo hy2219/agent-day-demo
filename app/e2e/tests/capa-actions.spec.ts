@@ -1,5 +1,7 @@
-import { mkdir } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { mkdir, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { expect, test } from '@playwright/test';
 
@@ -7,6 +9,28 @@ test('CAPA-01: 위험 배치에서 시정조치를 등록·수정하고 재조�
   page,
   request,
 }) => {
+  const modulePath = fileURLToPath(import.meta.url);
+  const repoRoot = resolve(dirname(modulePath), '../../..');
+  const scratchPath = resolve(repoRoot, '.scratch');
+  const runTmp = resolve(tmpdir());
+  const ownershipError = 'stop demo mock and rerun via just accept';
+
+  try {
+    const mockOwner = (
+      await readFile(resolve(scratchPath, 'mock-server.owner'), 'utf8')
+    ).trim();
+
+    if (
+      mockOwner !== runTmp ||
+      dirname(runTmp) !== scratchPath ||
+      !basename(runTmp).startsWith('browser-acceptance.')
+    ) {
+      throw new Error(ownershipError);
+    }
+  } catch {
+    throw new Error(ownershipError);
+  }
+
   const browserRequestUrls: string[] = [];
   const failedAssets: string[] = [];
   const screenshotPath = resolve(
