@@ -1,0 +1,167 @@
+{
+  "slice": "005-capa-actions",
+  "base": "896335df817612c95b86141e2c9e29e48782611b",
+  "startedAt": "2026-12-11T06:56:22.657Z",
+  "stage": 2,
+  "ac": "AC-1",
+  "acs": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-6",
+    "AC-7"
+  ],
+  "cycles": [
+    {
+      "id": "T001",
+      "ac": "AC-1",
+      "kind": "red",
+      "test": "should support opt-in interactive row click and keyboard activation while leaving non-interactive rows neutral",
+      "file": "ui/src/components/table/__tests__/table.test.tsx",
+      "tests": [
+        {
+          "test": "should support opt-in interactive row click and keyboard activation while leaving non-interactive rows neutral",
+          "file": "ui/src/components/table/__tests__/table.test.tsx"
+        },
+        {
+          "test": "should support controlled open state and close on completion in FormDrawer while keeping uncontrolled defaults",
+          "file": "ui/src/components/form/__tests__/form.test.tsx"
+        },
+        {
+          "test": "should open the action drawer from a risk batch row without inline row buttons, save a new action, and show the open badge",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ],
+      "startedAt": "896335df817612c95b86141e2c9e29e48782611b"
+    },
+    {
+      "id": "T002",
+      "ac": "AC-2",
+      "kind": "red",
+      "test": "should allow sequential status transitions open to in_progress to done and allow editing details while keeping done",
+      "file": "app/src/features/quality/domain/__tests__/action-item-rules.test.ts",
+      "tests": [
+        {
+          "test": "should allow sequential status transitions open to in_progress to done and allow editing details while keeping done",
+          "file": "app/src/features/quality/domain/__tests__/action-item-rules.test.ts"
+        },
+        {
+          "test": "should edit an existing action, advance status sequentially, and keep existing actions editable in the full list after falling below the threshold",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "ac": "AC-3",
+      "kind": "red",
+      "test": "should persist created and updated action items atomically to the isolated JSON store and restore the latest record after a stand-in restart",
+      "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts",
+      "tests": [
+        {
+          "test": "should persist created and updated action items atomically to the isolated JSON store and restore the latest record after a stand-in restart",
+          "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "ac": "AC-4",
+      "kind": "red",
+      "test": "should reject creating a new action for a non-risk batch or nonexistent batch id at the API boundary",
+      "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts",
+      "tests": [
+        {
+          "test": "should reject creating a new action for a non-risk batch or nonexistent batch id at the API boundary",
+          "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts"
+        },
+        {
+          "test": "should prevent opening a new action on non-risk rows and show the ineligible batch message without creating a record",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "ac": "AC-5",
+      "kind": "red",
+      "test": "should reject empty or whitespace-only fields and reject skipping or reverting action status transitions",
+      "file": "app/src/features/quality/domain/__tests__/action-item-rules.test.ts",
+      "tests": [
+        {
+          "test": "should reject empty or whitespace-only fields and reject skipping or reverting action status transitions",
+          "file": "app/src/features/quality/domain/__tests__/action-item-rules.test.ts"
+        },
+        {
+          "test": "should keep the drawer open and show Korean validation messages for blank required fields and invalid status transitions",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "ac": "AC-6",
+      "kind": "red",
+      "test": "should serialize concurrent creates and updates on the same batch and return 409 with the latest record instead of blindly overwriting",
+      "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts",
+      "tests": [
+        {
+          "test": "should serialize concurrent creates and updates on the same batch and return 409 with the latest record instead of blindly overwriting",
+          "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts"
+        },
+        {
+          "test": "should preserve draft input on storage error for retry and show the latest record on conflict before optional deliberate resave",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "ac": "AC-7",
+      "kind": "red",
+      "test": "should validate action-item API contracts with no-store headers, hide stand-in details on failure, and deny disallowed action-item stand-in requests with 403",
+      "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts",
+      "tests": [
+        {
+          "test": "should validate action-item API contracts with no-store headers, hide stand-in details on failure, and deny disallowed action-item stand-in requests with 403",
+          "file": "app/src/app/api/action-items/__tests__/action-items-routes.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "ac": "AC-7",
+      "kind": "e2e",
+      "test": "CAPA-01: 위험 배치에서 시정조치를 등록·수정하고 재조회 후 상태를 확인한다",
+      "file": "app/e2e/tests/capa-actions.spec.ts",
+      "tests": [
+        {
+          "test": "CAPA-01: 위험 배치에서 시정조치를 등록·수정하고 재조회 후 상태를 확인한다",
+          "file": "app/e2e/tests/capa-actions.spec.ts"
+        }
+      ]
+    }
+  ],
+  "cycle": 0,
+  "acsDone": [],
+  "reviewRounds": {
+    "5": 0
+  },
+  "driftRestarts": 0,
+  "blocked": null,
+  "seq": 1,
+  "verdicts": [
+    {
+      "seq": 1,
+      "stage": 1,
+      "ac": null,
+      "value": "PASS",
+      "note": "spec-aligner: 004 실제 경계에 맞춰 시정조치 등록·수정, 격리 저장과 재시작, 순차 상태, Q-006 충돌 회복 및 브라우저 확인을 정렬했습니다. 추가 승인 대상 없음.",
+      "at": "2026-12-11T07:01:56.738Z"
+    }
+  ],
+  "evidence": [],
+  "digest": "c797515cba1b1c7e"
+}
