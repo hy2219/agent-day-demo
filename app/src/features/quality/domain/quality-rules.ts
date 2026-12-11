@@ -11,6 +11,9 @@ export type QualitySummary = Readonly<{
   averageDowntimePercentage: number;
 }>;
 
+export const isRiskBatch = (defectRate: number, threshold: number): boolean =>
+  defectRate > threshold;
+
 export const computeQualitySummary = (
   batches: readonly Batch[],
   threshold: number,
@@ -43,6 +46,3 @@ export const computeQualitySummary = (
     averageDowntimePercentage: totals.downtimePercentage / batches.length,
   };
 };
-
-export const isRiskBatch = (defectRate: number, threshold: number): boolean =>
-  defectRate > threshold;
