@@ -1,0 +1,146 @@
+{
+  "slice": "004-quality-capa-dashboard",
+  "base": "06bebe9b6cfca379f480755d1453e90e8fa1fe9b",
+  "startedAt": "2026-12-11T04:15:44.762Z",
+  "stage": 2,
+  "ac": "AC-1",
+  "acs": [
+    "AC-1",
+    "AC-2",
+    "AC-3",
+    "AC-4",
+    "AC-5",
+    "AC-6"
+  ],
+  "cycles": [
+    {
+      "id": "T001",
+      "ac": "AC-1",
+      "kind": "red",
+      "test": "should compute summary, risk judgment, dynamic defect-rate precision and threshold validation",
+      "file": "app/src/features/quality/domain/__tests__/quality-rules.test.ts",
+      "tests": [
+        {
+          "test": "should compute summary, risk judgment, dynamic defect-rate precision and threshold validation",
+          "file": "app/src/features/quality/domain/__tests__/quality-rules.test.ts"
+        },
+        {
+          "test": "should render custom empty message, row class names and client-side pagination",
+          "file": "ui/src/components/table/__tests__/table.test.tsx"
+        }
+      ],
+      "startedAt": "06bebe9b6cfca379f480755d1453e90e8fa1fe9b"
+    },
+    {
+      "id": "T002",
+      "ac": "AC-1",
+      "kind": "red",
+      "test": "should render four summary cards and the first twenty batches on initial load",
+      "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx",
+      "tests": [
+        {
+          "test": "should render four summary cards and the first twenty batches on initial load",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "ac": "AC-2",
+      "kind": "red",
+      "test": "should paginate twenty batches per page, filter risk-only batches from page one, and highlight risk batches with dynamic precision",
+      "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx",
+      "tests": [
+        {
+          "test": "should paginate twenty batches per page, filter risk-only batches from page one, and highlight risk batches with dynamic precision",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T004",
+      "ac": "AC-3",
+      "kind": "red",
+      "test": "should persist a valid warning threshold across reloads and reject invalid threshold input",
+      "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx",
+      "tests": [
+        {
+          "test": "should persist a valid warning threshold across reloads and reject invalid threshold input",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "ac": "AC-4",
+      "kind": "red",
+      "test": "should show the empty risk-batch message when no batches exceed the threshold and restore the full list when cleared",
+      "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx",
+      "tests": [
+        {
+          "test": "should show the empty risk-batch message when no batches exceed the threshold and restore the full list when cleared",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "ac": "AC-5",
+      "kind": "red",
+      "test": "should show the error fallback without zero placeholders and preserve current filter and page on retry",
+      "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx",
+      "tests": [
+        {
+          "test": "should show the error fallback without zero placeholders and preserve current filter and page on retry",
+          "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "ac": "AC-6",
+      "kind": "red",
+      "test": "should proxy validated quality reads without exposing stand-in details and reject disallowed stand-in requests",
+      "file": "app/src/app/api/batches/__tests__/quality-routes.test.ts",
+      "tests": [
+        {
+          "test": "should proxy validated quality reads without exposing stand-in details and reject disallowed stand-in requests",
+          "file": "app/src/app/api/batches/__tests__/quality-routes.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "ac": "AC-6",
+      "kind": "e2e",
+      "test": "QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·경고 기준을 확인한다",
+      "file": "app/e2e/tests/quality-dashboard.spec.ts",
+      "tests": [
+        {
+          "test": "QUALITY-01: 비공개 대시보드에서 요약·목록·위험 필터·경고 기준을 확인한다",
+          "file": "app/e2e/tests/quality-dashboard.spec.ts"
+        }
+      ]
+    }
+  ],
+  "cycle": 0,
+  "acsDone": [],
+  "reviewRounds": {
+    "5": 0
+  },
+  "driftRestarts": 0,
+  "blocked": null,
+  "seq": 1,
+  "verdicts": [
+    {
+      "seq": 1,
+      "stage": 1,
+      "ac": null,
+      "value": "PASS",
+      "note": "spec-aligner: 승인된 위험 판정·재시도 규칙, 비공개 요청 경계, 공용 UI와 AC별 검증 계획을 실제 코드 및 참고 예제에 맞췄습니다.",
+      "at": "2026-12-11T04:21:11.526Z"
+    }
+  ],
+  "evidence": [],
+  "digest": "c95636a3288e6ec6"
+}

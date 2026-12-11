@@ -7,7 +7,7 @@
 **Input**: [요청 원문](request.md), [인터뷰 기록](../../docs/DOMAIN.md), [원본 CSV](../../data/manufacturing_defect_dataset.csv)
 
 Prerequisites: none
-Touches: app/src/app/dashboard/**, app/src/app/api/batches/**, app/src/app/api/summary/**, app/src/features/quality/**, app/src/lib/**, app/src/types/**, app/src/testing/**, app/mock-server.ts, app/package.json, yarn.lock, app/eslint.config.mjs, app/e2e/tests/quality-dashboard.spec.ts, ui/src/components/table/**, docs/ARCHITECTURE.md, docs/DOMAIN.md, docs/GLOSSARY.md, docs/FEATURE_MAP.md
+Touches: app/src/app/dashboard/**, app/src/app/provider.tsx, app/src/app/layout.tsx, app/src/app/api/batches/**, app/src/app/api/summary/**, app/src/config/paths.ts, app/src/features/quality/**, app/src/lib/**, app/src/types/**, app/src/testing/**, app/mock-server.ts, app/package.json, yarn.lock, app/eslint.config.mjs, app/e2e/tests/quality-dashboard.spec.ts, ui/src/components/table/**, docs/ARCHITECTURE.md, docs/DOMAIN.md, docs/GLOSSARY.md, docs/FEATURE_MAP.md, docs/VERSIONS.md
 Feature map: QUALITY-01
 Human gates: **/package.json, **/yarn.lock, **/eslint.config.*
 
