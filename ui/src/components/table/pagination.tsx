@@ -35,7 +35,7 @@ const PaginationItem = React.forwardRef<
   HTMLLIElement,
   React.ComponentProps<'li'>
 >(({ className, ...props }, ref) => (
-  <li ref={ref} className={cn('', className)} {...props} />
+  <li ref={ref} className={className} {...props} />
 ));
 PaginationItem.displayName = 'PaginationItem';
 
@@ -71,11 +71,10 @@ PaginationLink.displayName = 'PaginationLink';
 
 const PaginationPrevious = ({
   className,
-  children = 'Previous',
+  children,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label="Go to previous page"
     size="default"
     className={cn('gap-1 pl-2.5', className)}
     {...props}
@@ -88,11 +87,10 @@ PaginationPrevious.displayName = 'PaginationPrevious';
 
 const PaginationNext = ({
   className,
-  children = 'Next',
+  children,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label="Go to next page"
     size="default"
     className={cn('gap-1 pr-2.5', className)}
     {...props}
@@ -113,7 +111,6 @@ const PaginationEllipsis = ({
     {...props}
   >
     <DotsHorizontalIcon className="size-4" />
-    <span className="sr-only">More pages</span>
   </span>
 );
 PaginationEllipsis.displayName = 'PaginationEllipsis';
@@ -160,6 +157,9 @@ export const TablePagination = ({
         }
       : undefined;
   };
+  const visiblePages = [currentPage - 1, currentPage, currentPage + 1].filter(
+    (page) => page > 0 && page <= totalPages,
+  );
 
   return (
     <Pagination className="justify-end py-8">
@@ -180,35 +180,22 @@ export const TablePagination = ({
             <PaginationEllipsis />
           </PaginationItem>
         )}
-        {currentPage > 1 && (
-          <PaginationItem>
-            <PaginationLink
-              href={createHref(currentPage - 1)}
-              onClick={createPageHandler(currentPage - 1)}
-            >
-              {currentPage - 1}
-            </PaginationLink>
-          </PaginationItem>
-        )}
-        <PaginationItem className="rounded-md bg-muted">
-          <PaginationLink
-            href={createHref(currentPage)}
-            isActive
-            onClick={createPageHandler(currentPage)}
+        {visiblePages.map((page) => (
+          <PaginationItem
+            key={page}
+            className={
+              page === currentPage ? 'rounded-md bg-muted' : undefined
+            }
           >
-            {currentPage}
-          </PaginationLink>
-        </PaginationItem>
-        {totalPages > currentPage && (
-          <PaginationItem>
             <PaginationLink
-              href={createHref(currentPage + 1)}
-              onClick={createPageHandler(currentPage + 1)}
+              href={createHref(page)}
+              isActive={page === currentPage}
+              onClick={createPageHandler(page)}
             >
-              {currentPage + 1}
+              {page}
             </PaginationLink>
           </PaginationItem>
-        )}
+        ))}
         {totalPages > currentPage + 1 && (
           <PaginationItem>
             <PaginationEllipsis />

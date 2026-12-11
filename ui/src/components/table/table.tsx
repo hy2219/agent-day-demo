@@ -143,7 +143,7 @@ export const Table = <Entry extends { id: string }>({
   getRowClassName,
   emptyMessage = 'No Entries Found',
 }: TableProps<Entry>) => {
-  if (!data?.length) {
+  if (!data.length) {
     return (
       <div className="flex h-80 flex-col items-center justify-center bg-background text-muted-foreground">
         <ArchiveX className="size-16" />
@@ -156,19 +156,18 @@ export const Table = <Entry extends { id: string }>({
       <TableElement>
         <TableHeader>
           <TableRow>
-            {columns.map((column, index) => (
-              <TableHead key={column.title + index}>{column.title}</TableHead>
+            {columns.map((column) => (
+              <TableHead key={column.title}>
+                {column.title}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((entry, entryIndex) => (
-            <TableRow
-              key={entry?.id || entryIndex}
-              className={getRowClassName?.(entry)}
-            >
-              {columns.map(({ Cell, field, title }, columnIndex) => (
-                <TableCell key={title + columnIndex}>
+          {data.map((entry) => (
+            <TableRow key={entry.id} className={getRowClassName?.(entry)}>
+              {columns.map(({ Cell, field, title }) => (
+                <TableCell key={title}>
                   {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
                 </TableCell>
               ))}

@@ -1,7 +1,17 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { Table } from '../table';
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableElement,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '../table';
 
 type Entry = {
   id: string;
@@ -113,4 +123,262 @@ test('should render middle-page URL pagination with previous, prior, and next li
   fireEvent.click(screen.getByRole('link', { name: '3' }));
 
   expect(onPageChange.mock.calls).toEqual([[2], [2], [4]]);
+});
+
+test.each([
+  {
+    layout: 'first page',
+    totalPages: 5,
+    currentPage: 1,
+    links: [
+      ['1', '/records?page=1'],
+      ['2', '/records?page=2'],
+      ['Next', '/records?page=2'],
+    ],
+    ellipsisCount: 1,
+  },
+  {
+    layout: 'second page',
+    totalPages: 5,
+    currentPage: 2,
+    links: [
+      ['Previous', '/records?page=1'],
+      ['1', '/records?page=1'],
+      ['2', '/records?page=2'],
+      ['3', '/records?page=3'],
+      ['Next', '/records?page=3'],
+    ],
+    ellipsisCount: 1,
+  },
+  {
+    layout: 'middle page',
+    totalPages: 9,
+    currentPage: 5,
+    links: [
+      ['Previous', '/records?page=4'],
+      ['4', '/records?page=4'],
+      ['5', '/records?page=5'],
+      ['6', '/records?page=6'],
+      ['Next', '/records?page=6'],
+    ],
+    ellipsisCount: 2,
+  },
+  {
+    layout: 'penultimate page',
+    totalPages: 9,
+    currentPage: 8,
+    links: [
+      ['Previous', '/records?page=7'],
+      ['7', '/records?page=7'],
+      ['8', '/records?page=8'],
+      ['9', '/records?page=9'],
+      ['Next', '/records?page=9'],
+    ],
+    ellipsisCount: 1,
+  },
+  {
+    layout: 'last page',
+    totalPages: 9,
+    currentPage: 9,
+    links: [
+      ['Previous', '/records?page=8'],
+      ['8', '/records?page=8'],
+      ['9', '/records?page=9'],
+    ],
+    ellipsisCount: 1,
+  },
+  {
+    layout: 'one-page result',
+    totalPages: 1,
+    currentPage: 1,
+    links: [['1', '/records?page=1']],
+    ellipsisCount: 0,
+  },
+])(
+  'should render exact $layout pagination links',
+  ({ totalPages, currentPage, links, ellipsisCount }) => {
+    render(
+      <Table
+        data={[{ id: 'one', value: 'Standard' }]}
+        columns={columns}
+        pagination={{ totalPages, currentPage, rootUrl: '/records' }}
+      />,
+    );
+
+    const pagination = screen.getByRole('navigation', { name: 'pagination' });
+    const renderedLinks = within(pagination).getAllByRole('link');
+    const currentLinks = pagination.querySelectorAll('[aria-current="page"]');
+    const ellipses = pagination.querySelectorAll('span[aria-hidden="true"]');
+
+    expect(
+      renderedLinks.map((link) => [
+        link.getAttribute('aria-label') ?? link.textContent,
+        link.getAttribute('href'),
+      ]),
+    ).toEqual(links);
+    expect(currentLinks).toHaveLength(1);
+    expect(currentLinks[0]).toHaveAttribute(
+      'href',
+      `/records?page=${currentPage}`,
+    );
+    expect(currentLinks[0]).toHaveTextContent(String(currentPage));
+    expect(currentLinks[0].parentElement).toHaveClass('bg-muted');
+    expect(currentLinks[0]).toHaveClass('border');
+    expect(pagination.querySelectorAll('li.bg-muted')).toHaveLength(1);
+    expect(ellipses).toHaveLength(ellipsisCount);
+  },
+);
+
+test.each([
+  { target: 'Previous', expectedCalls: [[2]] },
+  { target: '2', expectedCalls: [[2]] },
+  { target: '3', expectedCalls: [] },
+  { target: '4', expectedCalls: [[4]] },
+  { target: 'Next', expectedCalls: [[4]] },
+])(
+  'should natively prevent and handle callback pagination link $target',
+  ({ target, expectedCalls }) => {
+    const onPageChange = vi.fn();
+    render(
+      <Table
+        data={[{ id: 'one', value: 'Standard' }]}
+        columns={columns}
+        pagination={{
+          totalPages: 5,
+          currentPage: 3,
+          rootUrl: '/records',
+          onPageChange,
+        }}
+      />,
+    );
+    const link = screen.getByRole('link', { name: target });
+    const defaultPrevented: boolean[] = [];
+    const observeClick = (event: MouseEvent) => {
+      defaultPrevented.push(event.defaultPrevented);
+    };
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    window.addEventListener('click', observeClick);
+    link.dispatchEvent(click);
+    window.removeEventListener('click', observeClick);
+
+    expect(defaultPrevented).toEqual([true]);
+    expect(click.defaultPrevented).toBe(true);
+    expect(onPageChange.mock.calls).toEqual(expectedCalls);
+  },
+);
+
+test.each([
+  ['Previous', '/records?page=2', false],
+  ['2', '/records?page=2', false],
+  ['3', '/records?page=3', true],
+  ['4', '/records?page=4', false],
+  ['Next', '/records?page=4', false],
+])(
+  'should preserve the real href and native navigation for %s without a callback',
+  (target, href, expectedDefaultPrevented) => {
+    render(
+      <Table
+        data={[{ id: 'one', value: 'Standard' }]}
+        columns={columns}
+        pagination={{
+          totalPages: 5,
+          currentPage: 3,
+          rootUrl: '/records',
+        }}
+      />,
+    );
+    const link = screen.getByRole('link', { name: target });
+    const defaultPrevented: boolean[] = [];
+    const observeClick = (event: MouseEvent) => {
+      defaultPrevented.push(event.defaultPrevented);
+      event.preventDefault();
+    };
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+
+    window.addEventListener('click', observeClick);
+    link.dispatchEvent(click);
+    window.removeEventListener('click', observeClick);
+
+    expect(link).toHaveAttribute('href', href);
+    expect(defaultPrevented).toEqual([expectedDefaultPrevented]);
+    expect(click.defaultPrevented).toBe(true);
+  },
+);
+
+test('should render meaningful headings, custom cells, and stable data order', () => {
+  const data = [
+    { id: 'second', value: 'Beta', quantity: 2 },
+    { id: 'first', value: 'Alpha', quantity: 1 },
+  ];
+  const detailedColumns = [
+    { title: 'Batch', field: 'id' as const },
+    { title: 'Quantity', field: 'quantity' as const },
+    {
+      title: 'Status',
+      field: 'value' as const,
+      Cell: ({ entry }: { entry: (typeof data)[number] }) => (
+        <strong>{entry.value.toUpperCase()}</strong>
+      ),
+    },
+  ];
+
+  render(<Table data={data} columns={detailedColumns} />);
+
+  expect(
+    screen.getAllByRole('columnheader').map((heading) => heading.textContent),
+  ).toEqual(['Batch', 'Quantity', 'Status']);
+  expect(
+    screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ),
+  ).toEqual([
+    ['second', '2', 'BETA'],
+    ['first', '1', 'ALPHA'],
+  ]);
+  expect(screen.getByText('BETA').tagName).toBe('STRONG');
+});
+
+test('should render semantic table caption, columns, body, and footer', () => {
+  render(
+    <TableElement>
+      <TableCaption>Monthly quality summary</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Metric</TableHead>
+          <TableHead>Value</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>Defect rate</TableCell>
+          <TableCell>2.75%</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell>Reviewed batches</TableCell>
+          <TableCell>20</TableCell>
+        </TableRow>
+      </TableFooter>
+    </TableElement>,
+  );
+
+  expect(screen.getByRole('caption')).toHaveTextContent(
+    'Monthly quality summary',
+  );
+  expect(
+    screen.getAllByRole('columnheader').map((heading) => heading.textContent),
+  ).toEqual(['Metric', 'Value']);
+  expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual([
+    'Defect rate',
+    '2.75%',
+    'Reviewed batches',
+    '20',
+  ]);
 });
