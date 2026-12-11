@@ -1,13 +1,22 @@
 'use client';
 
+import { useState } from 'react';
+import { Badge } from '@repo/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/card';
+import { Switch } from '@repo/ui/form';
 import { Spinner } from '@repo/ui/spinner';
 import { Table } from '@repo/ui/table';
 
+import { paths } from '@/config/paths';
 import { useBatches } from '@/features/quality/api/get-batches';
 import { useSummary } from '@/features/quality/api/get-summary';
+import {
+  formatDefectRate,
+  isRiskBatch,
+} from '@/features/quality/domain/quality-rules';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
+const warningThreshold = 4.5;
 
 type SummaryCard = Readonly<{
   title: string;
@@ -15,7 +24,11 @@ type SummaryCard = Readonly<{
 }>;
 
 export const QualityDashboard = () => {
-  const batchesQuery = useBatches();
+  const [page, setPage] = useState(1);
+  const [riskOnly, setRiskOnly] = useState(false);
+  const batchesQuery = useBatches({
+    input: { page, threshold: warningThreshold, riskOnly },
+  });
   const summaryQuery = useSummary();
 
   if (batchesQuery.isPending || summaryQuery.isPending) {
@@ -68,17 +81,45 @@ export const QualityDashboard = () => {
       </section>
 
       <section aria-labelledby="batch-list-heading">
-        <h2 id="batch-list-heading" className="text-xl font-semibold">
-          배치 품질 목록
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 id="batch-list-heading" className="text-xl font-semibold">
+            배치 품질 목록
+          </h2>
+          <div className="flex items-center gap-2">
+            <Switch
+              id="risk-only"
+              aria-label="위험 배치만"
+              checked={riskOnly}
+              onCheckedChange={(checked) => {
+                setRiskOnly(checked);
+                setPage(1);
+              }}
+            />
+            <label htmlFor="risk-only">위험 배치만</label>
+          </div>
+        </div>
         <Table
           data={batchesQuery.data.data}
+          getRowClassName={(entry) =>
+            isRiskBatch(entry.defectRate, warningThreshold)
+              ? 'bg-destructive/10'
+              : undefined
+          }
           columns={[
             { title: '배치 번호', field: 'id' },
             {
               title: '불량률',
               field: 'defectRate',
-              Cell: ({ entry }) => <>{entry.defectRate.toFixed(2)}%</>,
+              Cell: ({ entry }) => (
+                <>
+                  {formatDefectRate(entry.defectRate, warningThreshold)}
+                  {isRiskBatch(entry.defectRate, warningThreshold) && (
+                    <Badge variant="destructive" className="ml-2">
+                      위험
+                    </Badge>
+                  )}
+                </>
+              ),
             },
             {
               title: '다운타임 비율',
@@ -88,6 +129,14 @@ export const QualityDashboard = () => {
               ),
             },
           ]}
+          pagination={{
+            totalPages: batchesQuery.data.meta.totalPages,
+            currentPage: batchesQuery.data.meta.page,
+            rootUrl: paths.dashboard.getHref(),
+            previousLabel: '이전 쪽',
+            nextLabel: '다음 쪽',
+            onPageChange: setPage,
+          }}
         />
       </section>
     </main>

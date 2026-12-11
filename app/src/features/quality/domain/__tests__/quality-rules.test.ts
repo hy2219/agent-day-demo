@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest';
 
-import { computeQualitySummary, isRiskBatch } from '../quality-rules';
+import {
+  computeQualitySummary,
+  formatDefectRate,
+  isRiskBatch,
+} from '../quality-rules';
 
 test('should compute raw arithmetic mean defect rate and downtime percentage across batches', () => {
   const batches = [
@@ -60,4 +64,18 @@ test('should reject an empty batch list instead of returning zero-valued summary
   expect(computeEmptySummary).toThrow(
     'Cannot compute a quality summary from an empty batch list.',
   );
+});
+
+test('should format defect rates to two decimals and expand precision only when rounding collides with threshold (equal, above, below, and multi-digit delta)', () => {
+  const rows = [
+    { defectRate: 4.49, threshold: 4.5, expected: '4.49%' },
+    { defectRate: 4.5, threshold: 4.5, expected: '4.50%' },
+    { defectRate: 4.503809006523755, threshold: 4.5, expected: '4.504%' },
+    { defectRate: 4.496, threshold: 4.5, expected: '4.496%' },
+    { defectRate: 4.5003, threshold: 4.5, expected: '4.5003%' },
+  ];
+
+  rows.forEach(({ defectRate, threshold, expected }) => {
+    expect(formatDefectRate(defectRate, threshold)).toBe(expected);
+  });
 });

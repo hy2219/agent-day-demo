@@ -10,6 +10,7 @@ import { warningThresholdSchema } from './get-summary';
 export const getBatchesInputSchema = z.object({
   page: z.number().int().positive().default(1),
   threshold: warningThresholdSchema,
+  riskOnly: z.boolean().default(false),
 });
 
 export type GetBatchesInput = z.infer<typeof getBatchesInputSchema>;
@@ -17,13 +18,15 @@ export type GetBatchesInput = z.infer<typeof getBatchesInputSchema>;
 export const getBatches = async (
   input: GetBatchesInput,
 ): Promise<BatchListResponse> => {
-  const { page, threshold } = getBatchesInputSchema.parse(input);
+  const { page, threshold, riskOnly } = getBatchesInputSchema.parse(input);
 
-  return api.get('/api/batches', { params: { page, threshold } });
+  return api.get('/api/batches', {
+    params: { page, threshold, riskOnly: String(riskOnly) },
+  });
 };
 
 export const getBatchesQueryOptions = (
-  input: GetBatchesInput = { page: 1, threshold: 4.5 },
+  input: GetBatchesInput = { page: 1, threshold: 4.5, riskOnly: false },
 ) =>
   queryOptions({
     queryKey: ['batches', getBatchesInputSchema.parse(input)],
@@ -36,7 +39,7 @@ type UseBatchesOptions = {
 };
 
 export const useBatches = ({
-  input = { page: 1, threshold: 4.5 },
+  input = { page: 1, threshold: 4.5, riskOnly: false },
   queryConfig,
 }: UseBatchesOptions = {}) =>
   useQuery({

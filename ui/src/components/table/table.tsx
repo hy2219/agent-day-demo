@@ -132,12 +132,14 @@ export type TableProps<Entry> = {
   data: Entry[];
   columns: TableColumn<Entry>[];
   pagination?: TablePaginationProps;
+  getRowClassName?: (entry: Entry) => string | undefined;
 };
 
 export const Table = <Entry extends { id: string }>({
   data,
   columns,
   pagination,
+  getRowClassName,
 }: TableProps<Entry>) => {
   if (!data?.length) {
     return (
@@ -159,7 +161,10 @@ export const Table = <Entry extends { id: string }>({
         </TableHeader>
         <TableBody>
           {data.map((entry, entryIndex) => (
-            <TableRow key={entry?.id || entryIndex}>
+            <TableRow
+              key={entry?.id || entryIndex}
+              className={getRowClassName?.(entry)}
+            >
               {columns.map(({ Cell, field, title }, columnIndex) => (
                 <TableCell key={title + columnIndex}>
                   {Cell ? <Cell entry={entry} /> : `${entry[field]}`}

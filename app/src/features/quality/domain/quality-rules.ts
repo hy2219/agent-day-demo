@@ -14,6 +14,31 @@ export type QualitySummary = Readonly<{
 export const isRiskBatch = (defectRate: number, threshold: number): boolean =>
   defectRate > threshold;
 
+export const formatDefectRate = (
+  defectRate: number,
+  threshold: number,
+): string => {
+  const rounded = defectRate.toFixed(2);
+  const roundedThreshold = threshold.toFixed(2);
+  let precision = 2;
+
+  while (
+    defectRate !== threshold &&
+    rounded === roundedThreshold &&
+    precision < 20
+  ) {
+    precision += 1;
+    const current = defectRate.toFixed(precision);
+    const currentThreshold = threshold.toFixed(precision);
+
+    if (current !== currentThreshold) {
+      return `${current}%`;
+    }
+  }
+
+  return `${rounded}%`;
+};
+
 export const computeQualitySummary = (
   batches: readonly Batch[],
   threshold: number,

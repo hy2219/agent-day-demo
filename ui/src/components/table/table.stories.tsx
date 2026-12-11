@@ -61,3 +61,19 @@ export const Default: Story = {
     ],
   },
 };
+
+export const HighlightedRow: Story = {
+  args: {
+    data,
+    columns: [{ title: 'Name', field: 'name' }],
+    getRowClassName: (entry) =>
+      entry.id === '2' ? 'bg-destructive/10' : undefined,
+    pagination: {
+      totalPages: 5,
+      currentPage: 3,
+      rootUrl: '/records',
+      previousLabel: '이전 쪽',
+      nextLabel: '다음 쪽',
+    },
+  },
+};
