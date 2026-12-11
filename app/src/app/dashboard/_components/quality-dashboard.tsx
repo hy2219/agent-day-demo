@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Badge } from '@repo/ui/badge';
+import { Button } from '@repo/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/card';
-import { Switch } from '@repo/ui/form';
+import { Form, InputField, Switch } from '@repo/ui/form';
+import { useNotifications } from '@repo/ui/notifications';
 import { Spinner } from '@repo/ui/spinner';
 import { Table } from '@repo/ui/table';
+import { z } from 'zod';
 
 import { paths } from '@/config/paths';
 import { useBatches } from '@/features/quality/api/get-batches';
@@ -13,10 +16,37 @@ import { useSummary } from '@/features/quality/api/get-summary';
 import {
   formatDefectRate,
   isRiskBatch,
+  parseWarningThreshold,
 } from '@/features/quality/domain/quality-rules';
 
 const numberFormatter = new Intl.NumberFormat('en-US');
-const warningThreshold = 4.5;
+const defaultWarningThreshold = 4.5;
+const warningThresholdStorageKey = 'quality-dashboard.warning-threshold';
+const thresholdInputSchema = z.object({
+  threshold: z.string(),
+});
+
+const readStoredWarningThreshold = () => {
+  try {
+    const storedThreshold = window.localStorage.getItem(
+      warningThresholdStorageKey,
+    );
+
+    return storedThreshold === null
+      ? defaultWarningThreshold
+      : parseWarningThreshold(storedThreshold);
+  } catch {
+    return defaultWarningThreshold;
+  }
+};
+
+const getServerWarningThreshold = () => defaultWarningThreshold;
+
+const subscribeToWarningThreshold = (notify: () => void) => {
+  window.addEventListener('storage', notify);
+
+  return () => window.removeEventListener('storage', notify);
+};
 
 type SummaryCard = Readonly<{
   title: string;
@@ -26,10 +56,58 @@ type SummaryCard = Readonly<{
 export const QualityDashboard = () => {
   const [page, setPage] = useState(1);
   const [riskOnly, setRiskOnly] = useState(false);
+  const storedWarningThreshold = useSyncExternalStore(
+    subscribeToWarningThreshold,
+    readStoredWarningThreshold,
+    getServerWarningThreshold,
+  );
+  const [sessionWarningThreshold, setSessionWarningThreshold] =
+    useState<number>();
+  const [thresholdError, setThresholdError] = useState<string>();
+  const { addNotification } = useNotifications();
+  const warningThreshold =
+    sessionWarningThreshold ?? storedWarningThreshold;
   const batchesQuery = useBatches({
     input: { page, threshold: warningThreshold, riskOnly },
+    queryConfig: {
+      placeholderData: (previousData) => previousData,
+    },
   });
-  const summaryQuery = useSummary();
+  const summaryQuery = useSummary({
+    threshold: warningThreshold,
+    queryConfig: {
+      placeholderData: (previousData) => previousData,
+    },
+  });
+
+  const saveWarningThreshold = (input: string) => {
+    try {
+      const nextThreshold = parseWarningThreshold(input);
+
+      setSessionWarningThreshold(nextThreshold);
+      setPage(1);
+      setThresholdError(undefined);
+      try {
+        window.localStorage.setItem(
+          warningThresholdStorageKey,
+          String(nextThreshold),
+        );
+      } catch {
+        addNotification({
+          type: 'error',
+          title: '경고 기준 저장 실패',
+          message:
+            '경고 기준을 적용했지만 이 브라우저에 저장하지 못했습니다.',
+        });
+      }
+    } catch (error) {
+      setThresholdError(
+        error instanceof Error
+          ? error.message
+          : '0~100 사이의 숫자를 입력해 주세요.',
+      );
+    }
+  };
 
   if (batchesQuery.isPending || summaryQuery.isPending) {
     return (
@@ -81,21 +159,52 @@ export const QualityDashboard = () => {
       </section>
 
       <section aria-labelledby="batch-list-heading">
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between gap-4">
           <h2 id="batch-list-heading" className="text-xl font-semibold">
             배치 품질 목록
           </h2>
-          <div className="flex items-center gap-2">
-            <Switch
-              id="risk-only"
-              aria-label="위험 배치만"
-              checked={riskOnly}
-              onCheckedChange={(checked) => {
-                setRiskOnly(checked);
-                setPage(1);
+          <div className="flex items-end gap-4">
+            <Form
+              id="warning-threshold"
+              className="flex items-end gap-2"
+              schema={thresholdInputSchema}
+              options={{
+                values: { threshold: String(warningThreshold) },
               }}
-            />
-            <label htmlFor="risk-only">위험 배치만</label>
+              onSubmit={({ threshold }) => saveWarningThreshold(threshold)}
+            >
+              {({ register }) => (
+                <>
+                  <InputField
+                    label="경고 기준"
+                    registration={register('threshold')}
+                    error={
+                      thresholdError
+                        ? { type: 'validate', message: thresholdError }
+                        : undefined
+                    }
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    className="w-28"
+                    aria-label="경고 기준"
+                  />
+                  <Button type="submit">경고 기준 저장</Button>
+                </>
+              )}
+            </Form>
+            <div className="flex items-center gap-2 pb-2">
+              <Switch
+                id="risk-only"
+                aria-label="위험 배치만"
+                checked={riskOnly}
+                onCheckedChange={(checked) => {
+                  setRiskOnly(checked);
+                  setPage(1);
+                }}
+              />
+              <label htmlFor="risk-only">위험 배치만</label>
+            </div>
           </div>
         </div>
         <Table

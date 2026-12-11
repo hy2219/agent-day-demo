@@ -4,6 +4,7 @@ import {
   computeQualitySummary,
   formatDefectRate,
   isRiskBatch,
+  parseWarningThreshold,
 } from '../quality-rules';
 
 test('should compute raw arithmetic mean defect rate and downtime percentage across batches', () => {
@@ -77,5 +78,19 @@ test('should format defect rates to two decimals and expand precision only when 
 
   rows.forEach(({ defectRate, threshold, expected }) => {
     expect(formatDefectRate(defectRate, threshold)).toBe(expected);
+  });
+});
+
+test('should parse valid 0 to 100 warning thresholds and reject empty, non-numeric, or out-of-range values', () => {
+  const validInputs = ['0', '100', '4.5', '0.0000001', '.5'];
+  const invalidInputs = ['', 'text', '-0.1', '100.1', '1e-8', '0x10'];
+
+  const validThresholds = validInputs.map(parseWarningThreshold);
+
+  expect(validThresholds).toEqual([0, 100, 4.5, 0.0000001, 0.5]);
+  invalidInputs.forEach((input) => {
+    expect(() => parseWarningThreshold(input)).toThrow(
+      '0~100 사이의 숫자를 입력해 주세요.',
+    );
   });
 });

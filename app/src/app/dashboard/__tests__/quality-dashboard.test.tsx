@@ -1,8 +1,22 @@
-import { expect, test } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from '@tanstack/react-query';
+import { afterEach, expect, test, vi } from 'vitest';
 
+import { AppProvider } from '@/app/provider';
+import { getBatchesQueryOptions } from '@/features/quality/api/get-batches';
+import { getSummaryQueryOptions } from '@/features/quality/api/get-summary';
 import { fireEvent, renderApp, screen, within } from '@/testing/test-utils';
 
 import { QualityDashboard } from '../_components/quality-dashboard';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
 
 test('should render four summary cards and the first twenty batches on initial load', async () => {
   renderApp(<QualityDashboard />);
@@ -107,4 +121,112 @@ test('should paginate twenty batches per page, filter risk-only batches from pag
   expect(within(boundaryRow).getByText('4.504%')).toBeInTheDocument();
   expect(within(boundaryRow).getByText('위험')).toBeInTheDocument();
   expect(boundaryRow).toHaveClass('bg-destructive/10');
+});
+
+test('should persist a valid warning threshold across reloads and reject invalid threshold input', async () => {
+  localStorage.clear();
+  const firstRender = renderApp(<QualityDashboard />);
+
+  const summary = await screen.findByRole('region', { name: '품질 요약' });
+  expect(within(summary).getByText('376')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('switch', { name: '위험 배치만' }));
+  expect(
+    await screen.findByRole('cell', { name: 'BATCH-0003' }),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: '다음 쪽' }));
+  expect(
+    await screen.findByRole('cell', { name: 'BATCH-0121' }),
+  ).toBeInTheDocument();
+
+  const thresholdInput = screen.getByRole('textbox', { name: '경고 기준' });
+  fireEvent.change(thresholdInput, { target: { value: '4.75' } });
+  fireEvent.click(
+    screen.getByRole('button', { name: '경고 기준 저장' }),
+  );
+
+  expect(await screen.findByText('195')).toBeInTheDocument();
+  expect(screen.getByRole('switch', { name: '위험 배치만' })).toBeChecked();
+  expect(
+    await screen.findByRole('cell', { name: 'BATCH-0007' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('cell', { name: 'BATCH-0121' }),
+  ).not.toBeInTheDocument();
+
+  fireEvent.change(thresholdInput, { target: { value: 'not-a-number' } });
+  fireEvent.click(
+    screen.getByRole('button', { name: '경고 기준 저장' }),
+  );
+
+  expect(
+    await screen.findByText('0~100 사이의 숫자를 입력해 주세요.'),
+  ).toBeInTheDocument();
+  expect(screen.getByText('195')).toBeInTheDocument();
+  expect(
+    screen.getByRole('cell', { name: 'BATCH-0007' }),
+  ).toBeInTheDocument();
+
+  firstRender.unmount();
+  renderApp(<QualityDashboard />);
+
+  const restoredSummary = await screen.findByRole('region', {
+    name: '품질 요약',
+  });
+  expect(
+    await within(restoredSummary).findByText('195'),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('textbox', { name: '경고 기준' }),
+  ).toHaveValue('4.75');
+});
+
+test('should synchronize the saved warning threshold input after SSR hydration', async () => {
+  localStorage.setItem('quality-dashboard.warning-threshold', '4.75');
+  const queryClient = new QueryClient();
+
+  await Promise.all([
+    queryClient.prefetchQuery(getBatchesQueryOptions()),
+    queryClient.prefetchQuery(getSummaryQueryOptions()),
+  ]);
+  const dashboard = (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <QualityDashboard />
+    </HydrationBoundary>
+  );
+  const container = document.createElement('div');
+
+  document.body.append(container);
+  container.innerHTML = renderToString(
+    <AppProvider>{dashboard}</AppProvider>,
+  );
+  renderApp(dashboard, { container, hydrate: true });
+
+  const summary = await screen.findByRole('region', { name: '품질 요약' });
+  expect(await within(summary).findByText('195')).toBeInTheDocument();
+  expect(
+    screen.getByRole('textbox', { name: '경고 기준' }),
+  ).toHaveValue('4.75');
+});
+
+test('should report when an applied warning threshold cannot be persisted', async () => {
+  renderApp(<QualityDashboard />);
+  await screen.findByRole('region', { name: '품질 요약' });
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('Storage unavailable');
+  });
+
+  fireEvent.change(screen.getByRole('textbox', { name: '경고 기준' }), {
+    target: { value: '4.75' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: '경고 기준 저장' }),
+  );
+
+  expect(
+    await screen.findByText(
+      '경고 기준을 적용했지만 이 브라우저에 저장하지 못했습니다.',
+    ),
+  ).toBeInTheDocument();
+  expect(await screen.findByText('195')).toBeInTheDocument();
 });
