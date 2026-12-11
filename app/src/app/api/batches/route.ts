@@ -4,22 +4,39 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 import { getBatchesInputSchema } from '@/features/quality/api/get-batches';
 
-const batchesQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
-  threshold: getBatchesInputSchema.shape.threshold,
-  riskOnly: z
-    .enum(['true', 'false'])
-    .default('false')
-    .transform((value) => value === 'true'),
-});
+const batchesQuerySchema = z
+  .object({
+    page: z.coerce.number().int().positive().default(1),
+    threshold: getBatchesInputSchema.shape.threshold,
+    riskOnly: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
+  })
+  .strict();
 
 export const GET = async (request: NextRequest) => {
+  let input: z.infer<typeof batchesQuerySchema>;
+
   try {
-    const { page, threshold, riskOnly } = batchesQuerySchema.parse(
+    input = batchesQuerySchema.parse(
       Object.fromEntries(request.nextUrl.searchParams),
     );
+  } catch {
+    return NextResponse.json(
+      { message: '잘못된 품질 조회 요청입니다.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  try {
     const result = await api.get('/api/batches', {
-      params: { page, threshold, riskOnly: String(riskOnly) },
+      params: {
+        page: input.page,
+        threshold: input.threshold,
+        riskOnly: String(input.riskOnly),
+      },
+      server: true,
     });
 
     return NextResponse.json(result, {

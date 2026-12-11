@@ -4,17 +4,30 @@ import { z } from 'zod';
 import { warningThresholdSchema } from '@/features/quality/api/get-summary';
 import { api } from '@/lib/api-client';
 
-const summaryQuerySchema = z.object({
-  threshold: warningThresholdSchema,
-});
+const summaryQuerySchema = z
+  .object({
+    threshold: warningThresholdSchema,
+  })
+  .strict();
 
 export const GET = async (request: NextRequest) => {
+  let input: z.infer<typeof summaryQuerySchema>;
+
   try {
-    const { threshold } = summaryQuerySchema.parse(
+    input = summaryQuerySchema.parse(
       Object.fromEntries(request.nextUrl.searchParams),
     );
+  } catch {
+    return NextResponse.json(
+      { message: '잘못된 품질 조회 요청입니다.' },
+      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+
+  try {
     const result = await api.get('/api/summary', {
-      params: { threshold },
+      params: { threshold: input.threshold },
+      server: true,
     });
 
     return NextResponse.json(result, {
