@@ -9,7 +9,15 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { AppProvider } from '@/app/provider';
 import { getBatchesQueryOptions } from '@/features/quality/api/get-batches';
 import { getSummaryQueryOptions } from '@/features/quality/api/get-summary';
-import { fireEvent, renderApp, screen, within } from '@/testing/test-utils';
+import { createQualityReadFailureScenario } from '@/testing/mocks/handlers/quality';
+import { server } from '@/testing/mocks/server';
+import {
+  fireEvent,
+  renderApp,
+  screen,
+  waitFor,
+  within,
+} from '@/testing/test-utils';
 
 import { QualityDashboard } from '../_components/quality-dashboard';
 
@@ -259,4 +267,175 @@ test('should report when an applied warning threshold cannot be persisted', asyn
     ),
   ).toBeInTheDocument();
   expect(await screen.findByText('195')).toBeInTheDocument();
+});
+
+test('should retry both failed initial quality reads instead of showing false values', async () => {
+  let releaseRetry: () => void = () => undefined;
+  const retryDelay = new Promise<void>((resolve) => {
+    releaseRetry = resolve;
+  });
+  const scenario = createQualityReadFailureScenario({
+    shouldFailSummary: (_request, attempt) => attempt < 3,
+    shouldFailBatches: (_request, attempt) => attempt < 3,
+    summaryDelay: (_request, attempt) =>
+      attempt === 2 ? retryDelay : 0,
+    batchDelay: (_request, attempt) =>
+      attempt === 2 ? retryDelay : 0,
+  });
+  server.use(...scenario.handlers);
+
+  renderApp(<QualityDashboard />);
+
+  const initialError = await screen.findByText(
+    '배치 품질 정보를 불러오지 못했습니다.',
+  );
+  const initialAlert = initialError.closest(
+    '[role="alert"]',
+  ) as HTMLElement;
+  expect(initialAlert).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: '전체 배치 수' }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+  const retry = screen.getByRole('button', { name: '다시 시도' });
+  fireEvent.click(retry);
+  fireEvent.click(retry);
+
+  await waitFor(() => {
+    expect(scenario.getSummaryRequestCount()).toBe(2);
+    expect(scenario.getBatchRequestCount(1, false)).toBe(2);
+  });
+  expect(
+    screen
+      .getByText('배치 품질 정보를 불러오지 못했습니다.')
+      .closest('[role="alert"]'),
+  ).toBe(initialAlert);
+  expect(retry).toBeDisabled();
+  expect(
+    screen.queryByRole('heading', { name: '전체 배치 수' }),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+  releaseRetry();
+
+  await waitFor(() => expect(retry).toBeEnabled());
+  expect(
+    screen
+      .getByText('배치 품질 정보를 불러오지 못했습니다.')
+      .closest('[role="alert"]'),
+  ).toBe(initialAlert);
+
+  fireEvent.click(retry);
+
+  expect(
+    await screen.findByRole('cell', { name: 'BATCH-0001' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('3,240')).toBeInTheDocument();
+  expect(scenario.getSummaryRequestCount()).toBe(3);
+  expect(scenario.getBatchRequestCount(1, false)).toBe(3);
+  expect(
+    screen.queryByText('배치 품질 정보를 불러오지 못했습니다.'),
+  ).not.toBeInTheDocument();
+});
+
+test('should keep healthy batches visible while retrying only a failed summary read', async () => {
+  const scenario = createQualityReadFailureScenario({
+    shouldFailSummary: (_request, attempt) => attempt === 1,
+  });
+  server.use(...scenario.handlers);
+
+  renderApp(<QualityDashboard />);
+
+  const summary = await screen.findByRole('region', {
+    name: '품질 요약',
+  });
+  const batchList = screen.getByRole('region', {
+    name: '배치 품질 목록',
+  });
+
+  expect(within(summary).getByRole('alert')).toBeInTheDocument();
+  expect(
+    within(summary).queryByRole('heading', { name: '전체 배치 수' }),
+  ).not.toBeInTheDocument();
+  const table = within(batchList).getByRole('table');
+  expect(within(table).getAllByRole('row')).toHaveLength(21);
+  expect(
+    within(table).getByRole('cell', { name: 'BATCH-0001' }),
+  ).toBeInTheDocument();
+  expect(
+    within(table).getByRole('cell', { name: 'BATCH-0020' }),
+  ).toBeInTheDocument();
+
+  fireEvent.click(
+    within(summary).getByRole('button', { name: '다시 시도' }),
+  );
+
+  expect(
+    await within(summary).findByRole('heading', {
+      name: '전체 배치 수',
+    }),
+  ).toBeInTheDocument();
+  expect(within(table).getAllByRole('row')).toHaveLength(21);
+  expect(scenario.getSummaryRequestCount()).toBe(2);
+  expect(scenario.getBatchRequestCount(1, false)).toBe(1);
+});
+
+test('should show the error fallback without zero placeholders and preserve current filter and page on retry', async () => {
+  const failedPage = (request: Request) => {
+    const url = new URL(request.url);
+
+    return (
+      url.searchParams.get('page') === '2' &&
+      url.searchParams.get('riskOnly') === 'true'
+    );
+  };
+  const scenario = createQualityReadFailureScenario({
+    shouldFailBatches: (request, attempt) =>
+      failedPage(request) && attempt === 1,
+    batchDelay: (request) => (failedPage(request) ? 75 : 0),
+  });
+  server.use(...scenario.handlers);
+
+  renderApp(<QualityDashboard />);
+
+  await screen.findByRole('cell', { name: 'BATCH-0001' });
+  const riskOnly = screen.getByRole('switch', { name: '위험 배치만' });
+  fireEvent.click(riskOnly);
+  await screen.findByRole('cell', { name: 'BATCH-0003' });
+
+  fireEvent.click(screen.getByRole('link', { name: '다음 쪽' }));
+
+  expect(await screen.findByText('Loading')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('cell', { name: 'BATCH-0003' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('현재 기준에 해당하는 위험 배치가 없습니다.'),
+  ).not.toBeInTheDocument();
+  expect(
+    await screen.findByText('배치 품질 정보를 불러오지 못했습니다.'),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: '품질 요약' })).toBeInTheDocument();
+  expect(
+    within(screen.getByRole('region', { name: '품질 요약' })).getByText(
+      '376',
+    ),
+  ).toBeInTheDocument();
+  expect(riskOnly).toBeChecked();
+  expect(
+    within(screen.getByRole('region', { name: '배치 품질 목록' }))
+      .queryAllByRole('row'),
+  ).toHaveLength(0);
+
+  fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+  expect(
+    await screen.findByRole('cell', { name: 'BATCH-0121' }),
+  ).toBeInTheDocument();
+  expect(riskOnly).toBeChecked();
+  expect(
+    screen.getByRole('link', { name: '2' }),
+  ).toHaveAttribute('aria-current', 'page');
+  expect(scenario.getBatchRequestCount(2, true)).toBe(2);
 });
