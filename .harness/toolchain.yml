@@ -1,0 +1,12 @@
+# Tools a repository built from this stack pack needs, in one place. Copied to .harness/toolchain.yml at install and update. Read by:
+#   - stack/bin/bootstrap-tools.sh, installed as .harness/bin/bootstrap-tools.sh (session-only install; copilot-setup-steps.yml runs it with --github)
+#   - harness-kit's sessionStart hook (ensure-env.sh): `commands` must be on PATH; <command>@<folder> only once <folder> exists
+# Update with skill upgrade-dependencies.
+commands: [node, yarn, just, uv, specify]
+node: "22"           # Next.js, Vitest, Playwright, the mock API server (tsx), Stryker, the harness scripts
+yarn: "1.22.22"      # every package: install from its yarn.lock, scripts
+just: "1.58.0"
+uv: "0.13.9"         # runs the spec-kit CLI
+spec-kit: "v1.4.3"   # uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@<this>
+pyyaml: "6.0.4"      # spec-kit presets and scripts parse YAML
+docker: true         # the secret scan (gitleaks image)

@@ -1,0 +1,4 @@
+.harness/toolchain.yml
+.harness/bin/bootstrap-tools.sh
+scripts/agent-hooks/quick-check.sh
+.devcontainer/devcontainer.json

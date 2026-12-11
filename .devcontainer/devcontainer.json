@@ -1,0 +1,41 @@
+{
+  "name": "harness",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+  "hostRequirements": {
+    "cpus": 8,
+    "memory": "32gb"
+  },
+  "containerEnv": {
+    "HARNESS_TOOLS": "/home/vscode/.cache/harness-tools",
+    "HARNESS_REFERENCE": "hy2219/demo-reference@v0.0.1"
+  },
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends python3 python3-venv unzip xz-utils && bash .harness/bin/bootstrap-tools.sh && . \"$HARNESS_TOOLS/env.sh\" && npm install -g --silent @github/copilot && sudo env \"PATH=$PATH\" npx --yes playwright install-deps chromium && for rc in ~/.bashrc ~/.zshrc; do echo '. \"$HARNESS_TOOLS/env.sh\"' >> \"$rc\"; done",
+  "forwardPorts": [
+    3000,
+    6006
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "app",
+      "visibility": "private"
+    },
+    "6006": {
+      "label": "storybook",
+      "visibility": "private"
+    },
+    "3101": {
+      "label": "local stand-in (unforwarded)",
+      "onAutoForward": "ignore"
+    }
+  },
+  "secrets": {
+    "COPILOT_GITHUB_TOKEN": {
+      "description": "A token with the Copilot Requests permission, so harness-kit can run Copilot in this Codespace."
+    }
+  }
+}

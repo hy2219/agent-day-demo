@@ -1,0 +1,51 @@
+{
+  "name": "capa-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.24.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "check-types": "tsc --project tsconfig.json --pretty --noEmit",
+    "test": "vitest",
+    "mock:start": "sh -c 'pid_file=../.scratch/mock-server.pid; owner_file=../.scratch/mock-server.owner; if curl --fail --silent --output /dev/null http://127.0.0.1:3101/connection; then exit 0; fi; if [ -f \"$pid_file\" ] && kill -0 \"$(cat \"$pid_file\")\" 2>/dev/null; then for attempt in $(seq 1 30); do curl --fail --silent --output /dev/null http://127.0.0.1:3101/connection && exit 0; sleep 1; done; echo \"mock server did not become ready\" >&2; exit 1; fi; rm -f \"$pid_file\" \"$owner_file\"; mkdir -p ../.scratch; tsx mock-server.ts >../.scratch/mock-server.log 2>&1 & mock_pid=$!; echo \"$mock_pid\" >\"$pid_file\"; if [ -n \"${MOCK_RUN_OWNER:-}\" ]; then echo \"$MOCK_RUN_OWNER\" >\"$owner_file\"; fi; for attempt in $(seq 1 30); do if curl --fail --silent --output /dev/null http://127.0.0.1:3101/connection; then exit 0; fi; if ! kill -0 \"$mock_pid\" 2>/dev/null; then rm -f \"$pid_file\" \"$owner_file\"; wait \"$mock_pid\" || true; echo \"mock server exited before becoming ready\" >&2; exit 1; fi; sleep 1; done; kill \"$mock_pid\" 2>/dev/null || true; rm -f \"$pid_file\" \"$owner_file\"; echo \"mock server readiness timed out\" >&2; exit 1'",
+    "mock:stop": "sh -c 'pid_file=../.scratch/mock-server.pid; owner_file=../.scratch/mock-server.owner; test ! -f \"$pid_file\" || { mock_pid=\"$(cat \"$pid_file\")\"; case \"$mock_pid\" in *[!0-9]*|\"\") rm -f \"$pid_file\" \"$owner_file\" ;; *) if kill -0 \"$mock_pid\" 2>/dev/null; then kill \"$mock_pid\" 2>/dev/null || true; fi; rm -f \"$pid_file\" \"$owner_file\" ../.scratch/mock-server.log ;; esac; }'"
+  },
+  "dependencies": {
+    "@repo/ui": "0.0.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@mswjs/http-middleware": "0.10.3",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.1",
+    "express": "5.3.0",
+    "jsdom": "31.0.1",
+    "msw": "2.15.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vite-tsconfig-paths": "6.1.1",
+    "vitest": "5.1.2"
+  }
+}

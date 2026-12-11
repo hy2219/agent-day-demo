@@ -1,0 +1,1854 @@
+{
+  "slice": "001-common-foundation",
+  "base": "047f523fc6c1c3a39e58e5cab7fd40d48790f2a0",
+  "startedAt": "2026-12-10T02:52:30.490Z",
+  "stage": "done",
+  "ac": null,
+  "acs": [
+    "AC-1",
+    "AC-2"
+  ],
+  "cycles": [
+    {
+      "id": "T001",
+      "ac": "AC-1",
+      "kind": "guard",
+      "test": "declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it",
+      "file": "scripts/foundation.test.mjs",
+      "tests": [
+        {
+          "test": "declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it",
+          "file": "scripts/foundation.test.mjs"
+        }
+      ],
+      "startedAt": "047f523fc6c1c3a39e58e5cab7fd40d48790f2a0"
+    },
+    {
+      "id": "T002",
+      "ac": "AC-1",
+      "kind": "red",
+      "test": "reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold",
+      "file": "scripts/mutation.test.mjs",
+      "tests": [
+        {
+          "test": "reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold",
+          "file": "scripts/mutation.test.mjs"
+        }
+      ],
+      "startedAt": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "reviewedTest": "796fd27b0803ab2ccbbea524cea95b34b1ab4b9cd71ef274de66c6a63ef0120c"
+    },
+    {
+      "id": "T003",
+      "ac": "AC-2",
+      "kind": "guard",
+      "test": "fails with a configuration error when app or acceptance targets are incomplete instead of skipping",
+      "file": "scripts/foundation.test.mjs",
+      "tests": [
+        {
+          "test": "fails with a configuration error when app or acceptance targets are incomplete instead of skipping",
+          "file": "scripts/foundation.test.mjs"
+        }
+      ],
+      "startedAt": "b0427a6ed1169506615528dd514d274eee9c98e8"
+    },
+    {
+      "id": "T004",
+      "ac": "AC-2",
+      "kind": "red",
+      "test": "rejects unknown mutation mode, missing target config, or below-threshold mutation score",
+      "file": "scripts/mutation.test.mjs",
+      "tests": [
+        {
+          "test": "rejects unknown mutation mode, missing target config, or below-threshold mutation score",
+          "file": "scripts/mutation.test.mjs"
+        }
+      ],
+      "startedAt": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "reviewedTest": "f4867ab72651ba673365c01353ecbc0f5f7ffe9b47e5d28c531d91380e09329c"
+    }
+  ],
+  "cycle": 4,
+  "acsDone": [
+    "AC-1",
+    "AC-2"
+  ],
+  "reviewRounds": {
+    "5": 0
+  },
+  "driftRestarts": 0,
+  "blocked": null,
+  "seq": 96,
+  "verdicts": [
+    {
+      "seq": 1,
+      "stage": 1,
+      "ac": null,
+      "value": "SYNC",
+      "note": "updated T001, updated T002, added T003, added T004, reordered waiting cycles to follow tasks.md",
+      "at": "2026-12-10T02:56:31.154Z"
+    },
+    {
+      "seq": 2,
+      "stage": 1,
+      "ac": null,
+      "value": "PASS",
+      "note": "spec-aligner: AC, 참조 파일, Guard/Red 구분 및 실행 계약이 정렬됨",
+      "at": "2026-12-10T02:56:31.244Z"
+    },
+    {
+      "seq": 8,
+      "stage": 2,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T02:58:28.915Z"
+    },
+    {
+      "seq": 12,
+      "stage": 2,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:00:14.064Z"
+    },
+    {
+      "seq": 16,
+      "stage": 4,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:00:49.386Z"
+    },
+    {
+      "seq": 17,
+      "stage": 5,
+      "ac": "AC-1",
+      "value": "NEEDS_FIX",
+      "note": "reviewer: | blocking | justfile up | 앱이 없는 깨끗한 작업 공간에서 공통 명령이 실패 | 앱이 없을 때만 시작 대상 없음을 표시하고 통과; 불완전한 앱은 실패 | builder |",
+      "at": "2026-12-10T03:02:11.315Z"
+    },
+    {
+      "seq": 22,
+      "stage": 4,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:03:09.203Z"
+    },
+    {
+      "seq": 23,
+      "stage": 5,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "reviewer: no blocking findings; 앱 부재와 불완전한 설정이 구분됨",
+      "at": "2026-12-10T03:03:51.674Z"
+    },
+    {
+      "seq": 26,
+      "stage": 6,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:03:52.090Z"
+    },
+    {
+      "seq": 31,
+      "stage": 7,
+      "ac": "AC-1",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:03:52.776Z"
+    },
+    {
+      "seq": 37,
+      "stage": 2,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:05:29.755Z"
+    },
+    {
+      "seq": 44,
+      "stage": 2,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:06:17.432Z"
+    },
+    {
+      "seq": 48,
+      "stage": 4,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:06:29.069Z"
+    },
+    {
+      "seq": 49,
+      "stage": 5,
+      "ac": "AC-2",
+      "value": "NEEDS_FIX",
+      "note": "reviewer: | blocking | justfile / foundation.test.mjs | shebang 오류 전파, 누락 설정 테스트, Given/When/Then 오류 | builder | blocking | mutation.test.mjs | Stryker 프로세스 오류 미검증 | builder |",
+      "at": "2026-12-10T03:08:19.769Z"
+    },
+    {
+      "seq": 59,
+      "stage": 4,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:10:09.209Z"
+    },
+    {
+      "seq": 60,
+      "stage": 5,
+      "ac": "AC-2",
+      "value": "NEEDS_FIX",
+      "note": "reviewer: | blocking | scripts/foundation.test.mjs | 독립 테스트가 작업에 매핑되지 않음; T003의 기존 배치에 실제 실패 케이스 포함 | builder |",
+      "at": "2026-12-10T03:11:12.142Z"
+    },
+    {
+      "seq": 64,
+      "stage": 4,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:11:51.164Z"
+    },
+    {
+      "seq": 65,
+      "stage": 5,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "reviewer: no blocking findings; 구성 실패와 변이 프로세스 오류가 모두 테스트됨",
+      "at": "2026-12-10T03:12:25.884Z"
+    },
+    {
+      "seq": 68,
+      "stage": 6,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:12:26.313Z"
+    },
+    {
+      "seq": 73,
+      "stage": 7,
+      "ac": "AC-2",
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:12:27.357Z"
+    },
+    {
+      "seq": 85,
+      "stage": 8,
+      "ac": null,
+      "value": "PASS",
+      "note": "reviewer: no blocking findings; Tidy-ups: CI에서 브라우저 검사 필요 여부를 한 곳에서 판정; builder: 615015a, 실제 검증과 오류 전파 보존",
+      "at": "2026-12-10T03:15:23.026Z"
+    },
+    {
+      "seq": 88,
+      "stage": 9,
+      "ac": null,
+      "value": "PASS",
+      "note": "slice stage: every run this stage needs is recorded",
+      "at": "2026-12-10T03:16:03.039Z"
+    },
+    {
+      "seq": 96,
+      "stage": 10,
+      "ac": null,
+      "value": "PASS",
+      "note": "reviewer: no blocking findings; 실행 명령, 도구 문서, CI 동작 일치",
+      "at": "2026-12-10T03:21:46.786Z"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 3,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 0,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "uncommitted": true,
+      "at": "2026-12-10T02:58:20.785Z"
+    },
+    {
+      "seq": 4,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 0,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 1,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "namedTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "  stack: |-\n    TestContext.<anonymous> (file:///workspaces/capa-starter/scripts/foundation.test.mjs:71:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 198.323803\nerror: recipe `test-one` failed with exit code 1",
+      "highlights": [
+        "name: 'AssertionError'",
+        "expected:",
+        "actual: |-"
+      ],
+      "compileFailure": false,
+      "head": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "uncommitted": true,
+      "at": "2026-12-10T02:58:21.039Z"
+    },
+    {
+      "seq": 5,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 0,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "uncommitted": true,
+      "at": "2026-12-10T02:58:28.402Z"
+    },
+    {
+      "seq": 6,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 0,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "namedTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "# Subtest: declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it\nok 1 - declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it\n  ---\n  duration_ms: 217.981438\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 298.011365",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "uncommitted": true,
+      "at": "2026-12-10T02:58:28.775Z"
+    },
+    {
+      "seq": 7,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 0,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 1 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "6ace5137f4e5abb8e0519a7c76c55bb4b55d67c8",
+      "uncommitted": true,
+      "at": "2026-12-10T02:58:28.889Z"
+    },
+    {
+      "seq": 9,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:13.793Z"
+    },
+    {
+      "seq": 10,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 1,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "    Test.runInAsyncScope (node:async_hooks:214:14)\n    Test.run (node:internal/test_runner/test:1047:25)\n    Test.start (node:internal/test_runner/test:944:17)\n    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 62.266458\nerror: recipe `test-one` failed with exit code 1",
+      "highlights": [
+        "+ actual - expected",
+        "name: 'AssertionError'",
+        "expected:",
+        "mode: 'changed'"
+      ],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:13.917Z"
+    },
+    {
+      "seq": 11,
+      "stage": 2,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:14.043Z"
+    },
+    {
+      "seq": 13,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:49.118Z"
+    },
+    {
+      "seq": 14,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold\nok 1 - reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold\n  ---\n  duration_ms: 3.158737\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 72.815425",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:49.253Z"
+    },
+    {
+      "seq": 15,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:00:49.379Z"
+    },
+    {
+      "seq": 18,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it\nok 1 - declares the configured commands, runs existing checks, and reports absent app instead of falsely accepting it\n  ---\n  duration_ms: 210.509698\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 273.701084",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:03:06.058Z"
+    },
+    {
+      "seq": 19,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:03:08.946Z"
+    },
+    {
+      "seq": 20,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold\nok 1 - reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold\n  ---\n  duration_ms: 3.132749\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 68.359316",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:03:09.074Z"
+    },
+    {
+      "seq": 21,
+      "stage": 4,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c841cd70d2c6a7fd05ce69ac66be5d480c44e386",
+      "uncommitted": true,
+      "at": "2026-12-10T03:03:09.195Z"
+    },
+    {
+      "seq": 24,
+      "stage": 6,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:51.953Z"
+    },
+    {
+      "seq": 25,
+      "stage": 6,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:52.083Z"
+    },
+    {
+      "seq": 27,
+      "stage": 7,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:52.188Z"
+    },
+    {
+      "seq": 28,
+      "stage": 7,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:52.305Z"
+    },
+    {
+      "seq": 29,
+      "stage": 7,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": true,
+      "targetedTests": [],
+      "namedTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "ok 2 - reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold\n  ---\n  duration_ms: 3.850839\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 276.459178\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:52.642Z"
+    },
+    {
+      "seq": 30,
+      "stage": 7,
+      "ac": "AC-1",
+      "cycle": 1,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`reads mutation settings, selects changed targets, and passes when no mutation-tested source changed or score meets threshold` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 2 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": false,
+      "at": "2026-12-10T03:03:52.769Z"
+    },
+    {
+      "seq": 32,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 2,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": true,
+      "at": "2026-12-10T03:05:16.541Z"
+    },
+    {
+      "seq": 33,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 2,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 1,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "namedTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "  ---\n  duration_ms: 1056.051731\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1315.532753\n\nslice: the command left 5 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796871917154-0.5786226336938816, yarn--1796871917363-0.2989296055855959): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": true,
+      "at": "2026-12-10T03:05:17.915Z"
+    },
+    {
+      "seq": 34,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 2,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": true,
+      "at": "2026-12-10T03:05:29.130Z"
+    },
+    {
+      "seq": 35,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 2,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "namedTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "# Subtest: fails with a configuration error when app or acceptance targets are incomplete instead of skipping\nok 2 - fails with a configuration error when app or acceptance targets are incomplete instead of skipping\n  ---\n  duration_ms: 157.115813\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 419.13024",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": true,
+      "at": "2026-12-10T03:05:29.605Z"
+    },
+    {
+      "seq": 36,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 2,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`fails with a configuration error when app or acceptance targets are incomplete instead of skipping` in `scripts/foundation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 3 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "b0427a6ed1169506615528dd514d274eee9c98e8",
+      "uncommitted": true,
+      "at": "2026-12-10T03:05:29.729Z"
+    },
+    {
+      "seq": 38,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:00.186Z"
+    },
+    {
+      "seq": 39,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 1,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 77.564682\nerror: recipe `test-one` failed with exit code 1",
+      "highlights": [
+        "'SyntaxError: Unexpected end of JSON input'",
+        "name: 'AssertionError'",
+        "expected:",
+        "actual:",
+        "error: 'Unexpected end of JSON input'",
+        "name: 'SyntaxError'",
+        "stack: |-"
+      ],
+      "compileFailure": true,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:00.321Z"
+    },
+    {
+      "seq": 40,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:00.455Z"
+    },
+    {
+      "seq": 41,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:17.157Z"
+    },
+    {
+      "seq": 42,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 1,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "    Test.processPendingSubtests (node:internal/test_runner/test:744:18)\n    Test.postRun (node:internal/test_runner/test:1173:19)\n    Test.run (node:internal/test_runner/test:1101:12)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 1\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 71.601949\nerror: recipe `test-one` failed with exit code 1",
+      "highlights": [
+        "+ actual - expected",
+        "+ 'Unexpected end of JSON input'",
+        "- 'app/stryker.config.json: configuration is missing'",
+        "name: 'AssertionError'",
+        "expected: 'app/stryker.config.json: configuration is missing'",
+        "actual: 'Unexpected end of JSON input'",
+        "operator: 'strictEqual'"
+      ],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:17.285Z"
+    },
+    {
+      "seq": 43,
+      "stage": 2,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:17.414Z"
+    },
+    {
+      "seq": 45,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:28.798Z"
+    },
+    {
+      "seq": 46,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: rejects unknown mutation mode, missing target config, or below-threshold mutation score\nok 2 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 0.82502\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 76.135604",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:28.932Z"
+    },
+    {
+      "seq": 47,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:06:29.062Z"
+    },
+    {
+      "seq": 50,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:09:47.824Z"
+    },
+    {
+      "seq": 51,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/foundation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: stops lint on its first failing command instead of returning the next successful check\nok 3 - stops lint on its first failing command instead of returning the next successful check\n  ---\n  duration_ms: 52.990913\n  type: 'test'\n  ...\n1..3\n# tests 3\n# suites 0\n# pass 3\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 603.229843",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:09:53.403Z"
+    },
+    {
+      "seq": 52,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: rejects unknown mutation mode, missing target config, or below-threshold mutation score\nok 2 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 0.978707\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 74.606269",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:09:56.113Z"
+    },
+    {
+      "seq": 53,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:00.565Z"
+    },
+    {
+      "seq": 54,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: rejects unknown mutation mode, missing target config, or below-threshold mutation score\nok 2 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 0.991471\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 71.232487",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:00.694Z"
+    },
+    {
+      "seq": 55,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "bash scripts/agent-hooks/quick-check.sh\nscripts/foundation.test.mjs:85: comment in implementation code. Rename so the code says it, or state the reason as a test name. (// Given app and acceptance targets whose required configura)\nscripts/foundation.test.mjs:121: comment in implementation code. Rename so the code says it, or state the reason as a test name. (// When every command is run through just)\nscripts/foundation.test.mjs:133: comment in implementation code. Rename so the code says it, or state the reason as a test name. (// Then each missing requirement is an error rather than a s)\n✗ 3 code rule violation(s)\nerror: recipe `quick-check` failed on line 69 with exit code 1",
+      "highlights": [
+        "✗ 3 code rule violation(s)",
+        "error: recipe `quick-check` failed on line 69 with exit code 1"
+      ],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:00.822Z"
+    },
+    {
+      "seq": 56,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:08.938Z"
+    },
+    {
+      "seq": 57,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: rejects unknown mutation mode, missing target config, or below-threshold mutation score\nok 2 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 0.984819\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 85.230975",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:09.081Z"
+    },
+    {
+      "seq": 58,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 5 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:10:09.201Z"
+    },
+    {
+      "seq": 61,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:11:50.817Z"
+    },
+    {
+      "seq": 62,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test-one scripts/mutation.test.mjs",
+      "exit": 0,
+      "targetsCycleTest": true,
+      "outputNamesCycleTest": true,
+      "targetedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "# Subtest: rejects unknown mutation mode, missing target config, or below-threshold mutation score\nok 2 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.00712\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 92.07255",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:11:50.979Z"
+    },
+    {
+      "seq": 63,
+      "stage": 4,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "97ad8520936fae46b2412791a3969597348749bc",
+      "uncommitted": true,
+      "at": "2026-12-10T03:11:51.155Z"
+    },
+    {
+      "seq": 66,
+      "stage": 6,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:26.173Z"
+    },
+    {
+      "seq": 67,
+      "stage": 6,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:26.306Z"
+    },
+    {
+      "seq": 69,
+      "stage": 7,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "app/: absent; app formatting is pending",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:26.420Z"
+    },
+    {
+      "seq": 70,
+      "stage": 7,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:26.546Z"
+    },
+    {
+      "seq": 71,
+      "stage": 7,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": true,
+      "targetedTests": [],
+      "namedTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.003053\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 607.92204\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:27.214Z"
+    },
+    {
+      "seq": 72,
+      "stage": 7,
+      "ac": "AC-2",
+      "cycle": 3,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`rejects unknown mutation mode, missing target config, or below-threshold mutation score` in `scripts/mutation.test.mjs`"
+      ],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:27.349Z"
+    },
+    {
+      "seq": 74,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:27.623Z"
+    },
+    {
+      "seq": 75,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:27.739Z"
+    },
+    {
+      "seq": 76,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.029693\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 596.914423\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:28.396Z"
+    },
+    {
+      "seq": 77,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just mutation-changed",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ no mutation-tested source changed since origin/main\nnode scripts/mutation.mjs --base 'origin/main'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:12:28.477Z"
+    },
+    {
+      "seq": 78,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:13:09.323Z"
+    },
+    {
+      "seq": 79,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:13:09.448Z"
+    },
+    {
+      "seq": 80,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.01253\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 608.549533\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "3b3fb8d761c12c109100a006001b57a0b4989c2e",
+      "uncommitted": false,
+      "at": "2026-12-10T03:13:10.117Z"
+    },
+    {
+      "seq": 81,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:15:22.073Z"
+    },
+    {
+      "seq": 82,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:15:22.194Z"
+    },
+    {
+      "seq": 83,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.455437\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 610.862922\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:15:22.869Z"
+    },
+    {
+      "seq": 84,
+      "stage": 8,
+      "ac": null,
+      "cycle": 4,
+      "command": "just mutation-changed",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ no mutation-tested source changed since origin/main\nnode scripts/mutation.mjs --base 'origin/main'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:15:22.945Z"
+    },
+    {
+      "seq": 86,
+      "stage": 9,
+      "ac": null,
+      "cycle": 4,
+      "command": "just up",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "app/: absent; no local stand-in is configured",
+      "highlights": [],
+      "compileFailure": false,
+      "journeysPassed": [],
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:16:02.258Z"
+    },
+    {
+      "seq": 87,
+      "stage": 9,
+      "ac": null,
+      "cycle": 4,
+      "command": "just accept",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "  ---\n  duration_ms: 1.025234\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 605.029838\nnode .harness/bin/code-rules.mjs\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "journeysPassed": [],
+      "head": "615015af6358a46f6091def1dac15785c4a2015a",
+      "uncommitted": false,
+      "at": "2026-12-10T03:16:03.030Z"
+    },
+    {
+      "seq": 89,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c80f2eefffd86114364eb1a8cdf1971355bad12c",
+      "uncommitted": true,
+      "at": "2026-12-10T03:21:12.744Z"
+    },
+    {
+      "seq": 90,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c80f2eefffd86114364eb1a8cdf1971355bad12c",
+      "uncommitted": true,
+      "at": "2026-12-10T03:21:12.859Z"
+    },
+    {
+      "seq": 91,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 0.99093\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 592.624953\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c80f2eefffd86114364eb1a8cdf1971355bad12c",
+      "uncommitted": true,
+      "at": "2026-12-10T03:21:13.505Z"
+    },
+    {
+      "seq": 92,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just secrets",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "docker run --rm -v \"/workspaces/capa-starter:/repo\" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact\n\n    ○\n    │╲\n    │ ○\n    ○ ░\n    ░    gitleaks\n\n\u001b[90m3:21AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~2217975 bytes (2.22 MB) in 725ms\u001b[0m\n\u001b[90m3:21AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "c80f2eefffd86114364eb1a8cdf1971355bad12c",
+      "uncommitted": true,
+      "at": "2026-12-10T03:21:14.717Z"
+    },
+    {
+      "seq": 93,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just quick-check",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\nquick-check passed\nbash scripts/agent-hooks/quick-check.sh",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "fb62fa88439c0abd2d2f43199ea4ec8b9763f949",
+      "uncommitted": false,
+      "at": "2026-12-10T03:21:45.898Z"
+    },
+    {
+      "seq": 94,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just lint",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "✓ code rules: no comments in implementation, nothing kept unused, no branches in table tests; test pyramid (unit 4 ≥ integration 0 ≥ e2e 0), only the chosen capabilities\napp/: absent; app lint and type checks are pending\nnode .harness/bin/code-rules.mjs",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "fb62fa88439c0abd2d2f43199ea4ec8b9763f949",
+      "uncommitted": false,
+      "at": "2026-12-10T03:21:46.024Z"
+    },
+    {
+      "seq": 95,
+      "stage": 10,
+      "ac": null,
+      "cycle": 4,
+      "command": "just test",
+      "exit": 0,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [],
+      "tail": "ok 4 - rejects unknown mutation mode, missing target config, or below-threshold mutation score\n  ---\n  duration_ms: 1.448895\n  type: 'test'\n  ...\n1..4\n# tests 4\n# suites 0\n# pass 4\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 606.890325\nnode --test 'scripts/*.test.mjs'",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "fb62fa88439c0abd2d2f43199ea4ec8b9763f949",
+      "uncommitted": false,
+      "at": "2026-12-10T03:21:46.693Z"
+    }
+  ],
+  "digest": "655eb474602b4b14"
+}

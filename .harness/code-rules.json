@@ -1,0 +1,218 @@
+{
+  "implementation": [
+    "app/src/**/*.{ts,tsx}",
+    "scripts/*.mjs",
+    "!**/__tests__/**",
+    "!**/*.test.{ts,tsx,mjs}",
+    "!**/*.stories.tsx",
+    "!**/*.d.ts",
+    "ui/src/**/*.{ts,tsx}"
+  ],
+  "no_comments": {
+    "paths": [
+      "app/src/**/*.{ts,tsx,css}",
+      "scripts/**/*.{sh,mjs,py}",
+      "!**/__tests__/**",
+      "!app/src/testing/**",
+      "!**/*.d.ts",
+      "ui/src/**/*.{ts,tsx,css}",
+      "!ui/src/testing/**"
+    ],
+    "allow": [
+      "^/// <reference ",
+      "^// eslint-disable-next-line \\S+ -- \\S.*",
+      "^// @ts-expect-error \\S.*"
+    ]
+  },
+  "test_support": [
+    "app/src/testing/**",
+    "app/__mocks__/**",
+    "app/mock-server.ts",
+    "!**/*.d.ts",
+    "ui/src/testing/**",
+    "ui/__mocks__/**"
+  ],
+  "legacy": [],
+  "pyramid": {
+    "tests": [
+      "app/src/**/__tests__/**/*.test.{ts,tsx}",
+      "scripts/*.test.mjs",
+      "app/e2e/tests/*.spec.ts",
+      "ui/src/**/__tests__/**/*.test.{ts,tsx}"
+    ],
+    "test_case": {
+      "**/*.{ts,tsx}": "^\\s*(it|test)(\\.each\\([^)]*\\))?\\(",
+      "**/*.mjs": "^\\s*(it|test)(\\.each\\([^)]*\\))?\\("
+    },
+    "e2e": [
+      "app/e2e/**"
+    ],
+    "integration": [
+      "app/src/app/**/__tests__/**",
+      "app/src/features/**/__tests__/**"
+    ],
+    "integration_markers": []
+  },
+  "language": {
+    "comment_syntax": {
+      ".ts": "slash-regex",
+      ".tsx": "slash-regex",
+      ".js": "slash-regex",
+      ".jsx": "slash-regex",
+      ".mjs": "slash-regex",
+      ".cjs": "slash-regex",
+      ".mts": "slash-regex",
+      ".cts": "slash-regex",
+      ".css": "slash",
+      ".sh": "hash",
+      ".py": "hash"
+    },
+    "text_extensions": [
+      ".html",
+      ".hbs"
+    ],
+    "product_source": [
+      "**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
+    ],
+    "not_production": [
+      "**/*.{test,spec,setup}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+      "**/*.stories.tsx",
+      "**/*.d.ts",
+      "**/__tests__/**",
+      "**/__mocks__/**",
+      "**/src/testing/**",
+      "**/mock-server.ts",
+      "**/*.config.{js,ts,mjs,cjs}",
+      "**/.eslintrc.cjs",
+      "**/.storybook/**",
+      "**/generators/**",
+      "**/plopfile.cjs",
+      "**/public/mockServiceWorker.js"
+    ],
+    "branch_operators": {
+      "**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
+        "\\s\\?\\s",
+        "\\?\\?"
+      ]
+    },
+    "behaviour": {
+      "**/*.{ts,tsx,js,mjs}": [
+        "^(?!\\s*(export\\s+)?(declare\\s+)?type\\s)(?!.*:\\s*\\([^()]*\\)\\s*=>).*=>\\s*(?!\\{|throw\\b|(void|never|unknown|any|string|number|boolean|undefined|null|Promise)\\b)\\S",
+        "=>\\s*$"
+      ]
+    },
+    "table_tests": [
+      {
+        "files": "**/*.{test,spec}.{js,jsx,ts,tsx,mjs,cjs,mts,cts}",
+        "table": [
+          "\\b(?:it|test|describe)\\.each(?=\\s*\\()",
+          "\\bfor\\s*(?=\\()",
+          "\\.forEach(?=\\s*\\()"
+        ],
+        "branch": [
+          "\\bif\\s*\\(",
+          "\\s\\?\\s",
+          "\\bswitch\\s*\\("
+        ]
+      }
+    ],
+    "kept_unused": [
+      "[\\w@-]*(ignore|disable|expect-error)[\\w-]*\\s.*\\b(noUnused\\w*|no-unused[\\w-]*|unused)\\b",
+      "\\b(it|test|describe)\\.(skip|todo|skipIf|fixme)\\(",
+      "\\bx(it|describe|test)\\(",
+      "\\{\\s*(skip|todo):\\s*true\\b"
+    ],
+    "compile_failures": [
+      "error TS\\d+",
+      "Failed to resolve import",
+      "Cannot find module",
+      "Type error:"
+    ],
+    "relative_imports": [
+      {
+        "pattern": "(?:from\\s+|import\\s*\\(\\s*|import\\s+)['\"](\\.{1,2}/[^'\"]+?)(?:\\.js)?['\"]",
+        "suffixes": [
+          "",
+          ".ts",
+          ".tsx",
+          "/index.ts"
+        ]
+      }
+    ],
+    "generated_directories": [
+      ".next",
+      "dist",
+      "reports",
+      "test-results",
+      "playwright-report",
+      "storybook-static"
+    ]
+  },
+  "capability_markers": {
+    "always": {},
+    "backend": {},
+    "e2e": {
+      "setup_steps": [
+        {
+          "if": "hashFiles('**/playwright.config.ts') != ''",
+          "run": "for config in $(git ls-files 'playwright.config.ts' '*/playwright.config.ts'); do (cd \"$(dirname \"$config\")\" && yarn playwright install --with-deps chromium); done"
+        }
+      ],
+      "config": {
+        "human_gates": [
+          "**/playwright.config.ts"
+        ]
+      },
+      "code_rules": {
+        "pyramid": {
+          "tests": [
+            "app/e2e/tests/*.spec.ts"
+          ],
+          "e2e": [
+            "app/e2e/**"
+          ]
+        }
+      }
+    },
+    "design-system": {
+      "config": {
+        "product": {
+          "roots": {
+            "ui": "ui"
+          }
+        },
+        "commands": {
+          "test_one": {
+            "ui": "just test-one {file}"
+          }
+        },
+        "paths": {
+          "ui": [
+            "ui/src"
+          ],
+          "ui_catalog": "ui/src/components"
+        }
+      },
+      "code_rules": {
+        "implementation": [
+          "ui/src/**/*.{ts,tsx}"
+        ],
+        "no_comments": {
+          "paths": [
+            "ui/src/**/*.{ts,tsx,css}",
+            "!ui/src/testing/**"
+          ]
+        },
+        "test_support": [
+          "ui/src/testing/**",
+          "ui/__mocks__/**"
+        ],
+        "pyramid": {
+          "tests": [
+            "ui/src/**/__tests__/**/*.test.{ts,tsx}"
+          ]
+        }
+      }
+    }
+  }
+}

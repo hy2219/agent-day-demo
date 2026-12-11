@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "presets": {
+    "harness-slice": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:77aede1c6d42f3d5f3ce1388437f8f8064f5427b292bc5e228f1c195f589e943",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {},
+      "registered_skills": {
+        "copilot": [
+          "speckit-specify",
+          "speckit-clarify",
+          "speckit-plan",
+          "speckit-tasks",
+          "speckit-analyze",
+          "speckit-implement"
+        ]
+      },
+      "installed_at": "2026-12-10T02:25:03.151491+00:00"
+    }
+  }
+}

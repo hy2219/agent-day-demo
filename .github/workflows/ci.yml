@@ -1,0 +1,115 @@
+name: Verify
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      browser-acceptance: ${{ steps.browser-acceptance.outputs.required }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Report browser acceptance availability
+        id: browser-acceptance
+        run: |
+          if [ -f app/playwright.config.ts ]; then
+            echo "required=true" >> "$GITHUB_OUTPUT"
+            echo "app/playwright.config.ts: present; the e2e job is required"
+          else
+            echo "required=false" >> "$GITHUB_OUTPUT"
+            echo "app/playwright.config.ts: absent; the e2e job is not required yet"
+          fi
+      - name: Bootstrap pinned toolchain
+        run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just install
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just lint
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just secrets
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap pinned toolchain
+        run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just install
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just test
+
+  e2e:
+    if: ${{ needs.static.outputs.browser-acceptance == 'true' }}
+    needs: [static, unit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap pinned toolchain
+        run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just install
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          yarn --cwd app playwright install --with-deps chromium
+      - run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just accept
+      - name: Upload browser confirmation evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: skel-01-confirmation
+          path: .scratch/playwright-evidence/skel-01-confirmation.png
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 1
+      - if: always()
+        run: |
+          source "$HARNESS_TOOLS/env.sh"
+          just down
+
+  ci:
+    name: ci
+    if: always()
+    needs: [static, unit, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap pinned toolchain
+        run: bash .harness/bin/bootstrap-tools.sh --github
+        env: { HARNESS_TOOLS: /home/runner/harness-tools, GITHUB_TOKEN: "${{ github.token }}" }
+      - name: Require every applicable verification job to succeed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          BROWSER_ACCEPTANCE: ${{ needs.static.outputs.browser-acceptance }}
+        run: |
+          source "$HARNESS_TOOLS/env.sh"
+          node <<'JS'
+          const results = JSON.parse(process.env.NEEDS);
+          const applicable = [results.static, results.unit];
+          if (process.env.BROWSER_ACCEPTANCE === 'true') applicable.push(results.e2e);
+          if (applicable.some(job => job.result !== 'success')) {
+            throw new Error('Static checks, unit tests and applicable e2e checks must all succeed before merge.');
+          }
+          JS

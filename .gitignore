@@ -1,0 +1,11 @@
+.scratch/*
+!.scratch/domain/
+.harness/reference/
+node_modules/
+.next/
+dist/
+reports/
+test-results/
+playwright-report/
+app/.env
+app/next-env.d.ts
