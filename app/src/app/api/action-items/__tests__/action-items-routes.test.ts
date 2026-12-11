@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { NextRequest } from 'next/server';
 import { expect, test } from 'vitest';
@@ -13,6 +13,152 @@ import {
 import { GET as getBatches } from '../../batches/route';
 import { PATCH as updateActionItem } from '../[batchId]/route';
 import { POST as createActionItem } from '../route';
+
+test('should serialize concurrent creates and updates on the same batch and return 409 with the latest record instead of blindly overwriting', async () => {
+  const concurrentCreateResponses = await Promise.all([
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: '첫 등록 담당자',
+          content: '첫 등록 조치',
+          threshold: 4.5,
+        }),
+      }),
+    ),
+    createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        body: JSON.stringify({
+          batchId: 'BATCH-0003',
+          assignee: '경쟁 등록 담당자',
+          content: '경쟁 등록 조치',
+          threshold: 4.5,
+        }),
+      }),
+    ),
+  ]);
+  const created = await concurrentCreateResponses
+    .find(({ status }) => status === 201)!
+    .clone()
+    .json();
+  const createConflict = await concurrentCreateResponses
+    .find(({ status }) => status === 409)!
+    .json();
+
+  expect(concurrentCreateResponses.map(({ status }) => status).sort()).toEqual([
+    201, 409,
+  ]);
+  expect(createConflict).toStrictEqual({
+    code: 'ACTION_ITEM_CONFLICT',
+    message: '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+    latestActionItem: created,
+  });
+
+  const concurrentUpdateResponses = await Promise.all([
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '첫 수정 담당자',
+          content: '첫 수정 조치',
+          status: 'in_progress',
+          expectedVersion: created.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+    updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '경쟁 수정 담당자',
+          content: '경쟁 수정 조치',
+          status: 'in_progress',
+          expectedVersion: created.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    ),
+  ]);
+  const updated = await concurrentUpdateResponses
+    .find(({ status }) => status === 200)!
+    .clone()
+    .json();
+  const updateConflict = await concurrentUpdateResponses
+    .find(({ status }) => status === 409)!
+    .json();
+
+  expect(concurrentUpdateResponses.map(({ status }) => status).sort()).toEqual([
+    200, 409,
+  ]);
+  expect(updated.version).toBe(created.version + 1);
+  expect(updateConflict).toStrictEqual({
+    code: 'ACTION_ITEM_CONFLICT',
+    message: '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+    latestActionItem: updated,
+  });
+
+  const storePath = getActionItemsStorePathForTest();
+  const committedDisk = await readFile(storePath, 'utf8');
+  await rm(storePath);
+  await mkdir(storePath);
+
+  let failedCreateResponse: Response | undefined;
+  let failedUpdateResponse: Response | undefined;
+  try {
+    failedCreateResponse = await createActionItem(
+      new NextRequest('http://localhost/api/action-items', {
+        method: 'POST',
+        body: JSON.stringify({
+          batchId: 'BATCH-0007',
+          assignee: '실패 담당자',
+          content: '실패 조치',
+          threshold: 4.5,
+        }),
+      }),
+    );
+    failedUpdateResponse = await updateActionItem(
+      new NextRequest('http://localhost/api/action-items/BATCH-0003', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          assignee: '실패 수정 담당자',
+          content: '실패 수정 조치',
+          status: 'in_progress',
+          expectedVersion: updated.version,
+        }),
+      }),
+      { params: Promise.resolve({ batchId: 'BATCH-0003' }) },
+    );
+  } finally {
+    await rm(storePath, { recursive: true });
+    await writeFile(storePath, committedDisk);
+  }
+
+  expect(failedCreateResponse?.status).toBe(502);
+  expect(failedUpdateResponse?.status).toBe(502);
+  expect(await readActionItem('BATCH-0007')).toBeNull();
+  expect(await readActionItem('BATCH-0003')).toEqual(updated);
+  expect(await readFile(storePath, 'utf8')).toBe(committedDisk);
+
+  const listResponse = await getBatches(
+    new NextRequest(
+      'http://localhost/api/batches?page=1&threshold=4.5&riskOnly=false',
+    ),
+  );
+  const list = await listResponse.json();
+
+  expect(
+    list.data.find(({ id }: { id: string }) => id === 'BATCH-0003'),
+  ).toMatchObject({ actionItem: updated });
+  expect(
+    list.data.find(({ id }: { id: string }) => id === 'BATCH-0007'),
+  ).toMatchObject({ actionItem: null });
+  expect((await readdir(dirname(storePath))).sort()).toEqual([
+    'action-items.json',
+  ]);
+});
 
 test('should reject skipped and reversed PATCH status transitions without changing stored action items', async () => {
   const openCreateResponse = await createActionItem(

@@ -7,14 +7,13 @@ import {
   ACTION_ITEM_TRANSITION_ERROR_CODE,
   ACTION_ITEM_TRANSITION_ERROR_MESSAGE,
   ActionItemTransitionError,
-  assertValidActionItemTransition,
 } from '@/features/quality/domain/action-item-rules';
 import { isRiskBatch } from '@/features/quality/domain/quality-rules';
 
 import { loadCsvBatches } from '../csv-batches';
 import {
+  ActionItemConflictError,
   createActionItem,
-  readActionItem,
   updateActionItem,
 } from '../action-items-store';
 
@@ -56,14 +55,30 @@ const createActionItemsHandler = (origin: string) =>
       );
     }
 
-    return HttpResponse.json(
-      await createActionItem({
-        batchId: result.data.batchId,
-        assignee: result.data.assignee,
-        content: result.data.content,
-      }),
-      { status: 201 },
-    );
+    try {
+      return HttpResponse.json(
+        await createActionItem({
+          batchId: result.data.batchId,
+          assignee: result.data.assignee,
+          content: result.data.content,
+        }),
+        { status: 201 },
+      );
+    } catch (error) {
+      if (error instanceof ActionItemConflictError) {
+        return HttpResponse.json(
+          {
+            code: 'ACTION_ITEM_CONFLICT',
+            message:
+              '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+            latestActionItem: error.latestActionItem,
+          },
+          { status: 409 },
+        );
+      }
+
+      throw error;
+    }
   });
 
 const updateActionItemInputSchema = z
@@ -97,37 +112,39 @@ const updateActionItemsHandler = (origin: string) =>
         );
       }
 
-      const current = await readActionItem(batchId);
+      try {
+        const actionItem = await updateActionItem(batchId, result.data);
 
-      if (current) {
-        try {
-          assertValidActionItemTransition(
-            current.status,
-            result.data.status,
-          );
-        } catch (error) {
-          if (error instanceof ActionItemTransitionError) {
-            return HttpResponse.json(
-              {
-                code: ACTION_ITEM_TRANSITION_ERROR_CODE,
-                message: ACTION_ITEM_TRANSITION_ERROR_MESSAGE,
-              },
-              { status: 422 },
+        return actionItem
+          ? HttpResponse.json(actionItem)
+          : HttpResponse.json(
+              { message: '시정조치를 수정하지 못했습니다.' },
+              { status: 409 },
             );
-          }
-
-          throw error;
-        }
-      }
-
-      const actionItem = await updateActionItem(batchId, result.data);
-
-      return actionItem
-        ? HttpResponse.json(actionItem)
-        : HttpResponse.json(
-            { message: '시정조치를 수정하지 못했습니다.' },
+      } catch (error) {
+        if (error instanceof ActionItemConflictError) {
+          return HttpResponse.json(
+            {
+              code: 'ACTION_ITEM_CONFLICT',
+              message:
+                '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+              latestActionItem: error.latestActionItem,
+            },
             { status: 409 },
           );
+        }
+        if (error instanceof ActionItemTransitionError) {
+          return HttpResponse.json(
+            {
+              code: ACTION_ITEM_TRANSITION_ERROR_CODE,
+              message: ACTION_ITEM_TRANSITION_ERROR_MESSAGE,
+            },
+            { status: 422 },
+          );
+        }
+
+        throw error;
+      }
     },
   );
 

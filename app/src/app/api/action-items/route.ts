@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import {
   createActionItemInputSchema,
+  parseActionItemConflictError,
   parseActionItemIneligibleError,
 } from '@/features/quality/api/create-action-item';
 import { api } from '@/lib/api-client';
@@ -28,8 +29,15 @@ export const POST = async (request: NextRequest) => {
       headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
+    const conflictError = parseActionItemConflictError(error);
     const ineligibleError = parseActionItemIneligibleError(error);
 
+    if (conflictError) {
+      return NextResponse.json(conflictError, {
+        status: 409,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
     if (ineligibleError) {
       return NextResponse.json(ineligibleError, {
         status: 422,

@@ -3,12 +3,19 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 
 import { ActionItem } from '@/types/api';
-import { canTransitionActionStatus } from '@/features/quality/domain/action-item-rules';
+import { assertValidActionItemTransition } from '@/features/quality/domain/action-item-rules';
 
 let testFilePath: string | undefined;
 let loadedFilePath: string | undefined;
 let actionItems = new Map<string, ActionItem>();
 let writeQueue = Promise.resolve();
+
+export class ActionItemConflictError extends Error {
+  constructor(readonly latestActionItem: ActionItem) {
+    super('Action item version conflict');
+    this.name = 'ActionItemConflictError';
+  }
+}
 
 export type ActionItemsStore = Readonly<{
   readActionItem: (batchId: string) => Promise<ActionItem | null>;
@@ -81,13 +88,19 @@ const loadActionItems = async () => {
   return filePath;
 };
 
-const saveActionItems = async (filePath: string) => {
+const saveActionItems = async (
+  filePath: string,
+  nextActionItems: Map<string, ActionItem>,
+) => {
   const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
 
   await mkdir(dirname(filePath), { recursive: true });
 
   try {
-    await writeFile(temporaryPath, JSON.stringify([...actionItems.values()]));
+    await writeFile(
+      temporaryPath,
+      JSON.stringify([...nextActionItems.values()]),
+    );
     await rename(temporaryPath, filePath);
   } catch (error) {
     await rm(temporaryPath, { force: true });
@@ -123,9 +136,14 @@ export const createActionItem = (
       version: 1,
       updatedAt: new Date().toISOString(),
     };
+    const current = actionItems.get(actionItem.batchId);
 
-    actionItems.set(actionItem.batchId, actionItem);
-    await saveActionItems(filePath);
+    if (current) throw new ActionItemConflictError(current);
+
+    const nextActionItems = new Map(actionItems);
+    nextActionItems.set(actionItem.batchId, actionItem);
+    await saveActionItems(filePath, nextActionItems);
+    actionItems = nextActionItems;
 
     return actionItem;
   });
@@ -140,13 +158,12 @@ export const updateActionItem = (
     const filePath = await loadActionItems();
     const current = actionItems.get(batchId) ?? null;
 
-    if (
-      !current ||
-      current.version !== input.expectedVersion ||
-      !canTransitionActionStatus(current.status, input.status)
-    ) {
-      return null;
+    if (!current) return null;
+    if (current.version !== input.expectedVersion) {
+      throw new ActionItemConflictError(current);
     }
+
+    assertValidActionItemTransition(current.status, input.status);
 
     const actionItem: ActionItem = {
       batchId,
@@ -156,9 +173,11 @@ export const updateActionItem = (
       version: current.version + 1,
       updatedAt: new Date().toISOString(),
     };
+    const nextActionItems = new Map(actionItems);
 
-    actionItems.set(batchId, actionItem);
-    await saveActionItems(filePath);
+    nextActionItems.set(batchId, actionItem);
+    await saveActionItems(filePath, nextActionItems);
+    actionItems = nextActionItems;
 
     return actionItem;
   });

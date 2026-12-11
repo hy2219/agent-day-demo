@@ -355,6 +355,581 @@ test('should keep the drawer open and show Korean validation messages for blank 
   ).not.toBeInTheDocument();
 });
 
+test('should preserve update drafts across repeated conflicts and resave deliberately from each latest version', async () => {
+  await seedActionItem({
+    batchId: 'BATCH-0007',
+    assignee: '기존 담당자',
+    content: '기존 조치 내용',
+  });
+  const updateRequests: Array<{
+    batchId: string;
+    assignee: string;
+    content: string;
+    status: string;
+    expectedVersion: number;
+  }> = [];
+  const updateLatest = {
+    batchId: 'BATCH-0007',
+    assignee: '다른 탭 담당자',
+    content: '다른 탭 조치',
+    status: 'in_progress',
+    version: 2,
+    updatedAt: '2026-12-11T08:10:00.000Z',
+  };
+  const latestAfterSecondConflict = {
+    ...updateLatest,
+    assignee: '세 번째 탭 담당자',
+    content: '세 번째 탭 조치',
+    status: 'done',
+    version: 3,
+    updatedAt: '2026-12-11T08:11:00.000Z',
+  };
+  let updateAttempt = 0;
+  server.use(
+    http.patch(
+      '*/api/action-items/:batchId',
+      async ({ params, request }) => {
+        updateAttempt += 1;
+        const body = (await request.json()) as {
+          assignee: string;
+          content: string;
+          status: string;
+          expectedVersion: number;
+        };
+        updateRequests.push({
+          batchId: String(params.batchId),
+          ...body,
+        });
+
+        if (updateAttempt === 1) {
+          return HttpResponse.json(
+            { detail: 'atomic rename failed on private disk path' },
+            { status: 503 },
+          );
+        }
+        if (updateAttempt === 2) {
+          return HttpResponse.json(
+            {
+              code: 'ACTION_ITEM_CONFLICT',
+              message:
+                '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+              latestActionItem: updateLatest,
+              detail: 'private version comparison',
+            },
+            { status: 409 },
+          );
+        }
+        if (updateAttempt === 3) {
+          return HttpResponse.json(
+            {
+              code: 'ACTION_ITEM_CONFLICT',
+              message:
+                '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+              latestActionItem: latestAfterSecondConflict,
+            },
+            { status: 409 },
+          );
+        }
+        return HttpResponse.json({
+          ...latestAfterSecondConflict,
+          assignee: body.assignee,
+          content: body.content,
+          version: latestAfterSecondConflict.version + 1,
+          status: body.status,
+        });
+      },
+    ),
+    http.post('*/api/action-items', () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_CONFLICT',
+          message:
+            '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+          latestActionItem: {
+            batchId: 'BATCH-0003',
+            assignee: '완료 담당자',
+            content: '이미 완료한 조치',
+            status: 'done',
+            version: 8,
+            updatedAt: '2026-12-11T08:12:00.000Z',
+          },
+        },
+        { status: 409 },
+      ),
+    ),
+  );
+  renderApp(<QualityDashboard />);
+
+  const table = await screen.findByRole('table');
+  fireEvent.click(
+    within(table)
+      .getByRole('cell', { name: 'BATCH-0007' })
+      .closest('tr') as HTMLElement,
+  );
+  const updateDrawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  fireEvent.change(within(updateDrawer).getByLabelText('담당자'), {
+    target: { value: '내 초안 담당자' },
+  });
+  fireEvent.change(within(updateDrawer).getByLabelText('조치 내용'), {
+    target: { value: '내 초안 조치 내용' },
+  });
+  fireEvent.change(within(updateDrawer).getByLabelText('상태'), {
+    target: { value: 'in_progress' },
+  });
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', { name: '저장' }),
+  );
+
+  await waitFor(() => expect(updateAttempt).toBe(1));
+  expect(updateDrawer).toBeInTheDocument();
+  expect(within(updateDrawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(updateDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치 내용',
+  );
+  expect(screen.queryByText(/저장했습니다/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByText('atomic rename failed on private disk path'),
+  ).not.toBeInTheDocument();
+
+  fireEvent.focus(window);
+  await waitFor(() => expect(updateDrawer).toBeInTheDocument());
+  expect(within(updateDrawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(updateDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치 내용',
+  );
+
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', { name: '저장' }),
+  );
+
+  expect(
+    await within(updateDrawer).findByText(
+      '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+    ),
+  ).toBeInTheDocument();
+  expect(within(updateDrawer).getByText('다른 탭 담당자')).toBeInTheDocument();
+  expect(within(updateDrawer).getByText('다른 탭 조치')).toBeInTheDocument();
+  expect(within(updateDrawer).getByText('진행')).toBeInTheDocument();
+  expect(within(updateDrawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(updateDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치 내용',
+  );
+  expect(within(updateDrawer).getByRole('button', { name: '저장' })).toBeDisabled();
+
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', { name: '저장' }),
+  );
+  expect(updateAttempt).toBe(2);
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  expect(
+    await within(updateDrawer).findByText('세 번째 탭 담당자'),
+  ).toBeInTheDocument();
+  expect(within(updateDrawer).getByText('세 번째 탭 조치')).toBeInTheDocument();
+  expect(within(updateDrawer).getByText('완료')).toBeInTheDocument();
+  expect(updateRequests.at(-1)?.expectedVersion).toBe(2);
+  expect(within(updateDrawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(updateDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치 내용',
+  );
+  expect(within(updateDrawer).getByRole('button', { name: '저장' })).toBeDisabled();
+  fireEvent.change(within(updateDrawer).getByLabelText('상태'), {
+    target: { value: 'done' },
+  });
+  fireEvent.click(
+    within(updateDrawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  await waitFor(() => expect(updateDrawer).not.toBeInTheDocument());
+  expect(updateRequests).toHaveLength(4);
+  expect(updateRequests[2]).toMatchObject({ expectedVersion: 2 });
+  expect(updateRequests[3]).toMatchObject({
+    expectedVersion: 3,
+    status: 'done',
+  });
+
+  fireEvent.click(
+    screen
+      .getByRole('cell', { name: 'BATCH-0003' })
+      .closest('tr') as HTMLElement,
+  );
+  const createDrawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  fireEvent.change(within(createDrawer).getByLabelText('담당자'), {
+    target: { value: '새 초안 담당자' },
+  });
+  fireEvent.change(within(createDrawer).getByLabelText('조치 내용'), {
+    target: { value: '새 초안 조치' },
+  });
+  fireEvent.click(
+    within(createDrawer).getByRole('button', { name: '저장' }),
+  );
+
+  expect(
+    await within(createDrawer).findByText('완료 담당자'),
+  ).toBeInTheDocument();
+  expect(within(createDrawer).getByText('이미 완료한 조치')).toBeInTheDocument();
+  expect(within(createDrawer).getByText('완료')).toBeInTheDocument();
+  expect(within(createDrawer).getByLabelText('담당자')).toHaveValue(
+    '새 초안 담당자',
+  );
+  expect(within(createDrawer).getByLabelText('조치 내용')).toHaveValue(
+    '새 초안 조치',
+  );
+  expect(within(createDrawer).getByRole('button', { name: '저장' })).toBeDisabled();
+
+  fireEvent.click(
+    within(createDrawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  await waitFor(() => expect(createDrawer).not.toBeInTheDocument());
+  expect(updateRequests.at(-1)).toEqual({
+    batchId: 'BATCH-0003',
+    assignee: '새 초안 담당자',
+    content: '새 초안 조치',
+    status: 'done',
+    expectedVersion: 8,
+  });
+});
+
+test('should preserve draft input on storage error for retry and show the latest record on conflict before optional deliberate resave', async () => {
+  const firstLatest = {
+    batchId: 'BATCH-0003',
+    assignee: '다른 탭 담당자',
+    content: '다른 탭 조치',
+    status: 'open' as const,
+    version: 4,
+    updatedAt: '2026-12-11T08:12:00.000Z',
+  };
+  const secondLatest = {
+    ...firstLatest,
+    assignee: '세 번째 탭 담당자',
+    content: '세 번째 탭 조치',
+    status: 'in_progress' as const,
+    version: 5,
+    updatedAt: '2026-12-11T08:13:00.000Z',
+  };
+  const updateRequests: Array<{
+    status: string;
+    expectedVersion: number;
+  }> = [];
+  let patchAttempt = 0;
+  server.use(
+    http.post('*/api/action-items', () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_CONFLICT',
+          message:
+            '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+          latestActionItem: firstLatest,
+        },
+        { status: 409 },
+      ),
+    ),
+    http.patch('*/api/action-items/:batchId', async ({ request }) => {
+      patchAttempt += 1;
+      const body = (await request.json()) as {
+        assignee: string;
+        content: string;
+        status: string;
+        expectedVersion: number;
+      };
+      updateRequests.push({
+        status: body.status,
+        expectedVersion: body.expectedVersion,
+      });
+
+      if (patchAttempt === 1) {
+        return HttpResponse.json(
+          {
+            code: 'ACTION_ITEM_CONFLICT',
+            message:
+              '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+            latestActionItem: secondLatest,
+          },
+          { status: 409 },
+        );
+      }
+
+      return HttpResponse.json({
+        ...secondLatest,
+        assignee: body.assignee,
+        content: body.content,
+        status: body.status,
+        version: secondLatest.version + 1,
+      });
+    }),
+  );
+  renderApp(<QualityDashboard />);
+
+  const row = (
+    await screen.findByRole('cell', { name: 'BATCH-0003' })
+  ).closest('tr') as HTMLElement;
+  fireEvent.click(row);
+  const drawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  fireEvent.change(within(drawer).getByLabelText('담당자'), {
+    target: { value: '내 초안 담당자' },
+  });
+  fireEvent.change(within(drawer).getByLabelText('조치 내용'), {
+    target: { value: '내 초안 조치' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+
+  expect(
+    await within(drawer).findByText('다른 탭 담당자'),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치',
+  );
+  expect(within(drawer).getByRole('button', { name: '저장' })).toBeDisabled();
+
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  expect(
+    await within(drawer).findByText('세 번째 탭 담당자'),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByLabelText('담당자')).toHaveValue(
+    '내 초안 담당자',
+  );
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '내 초안 조치',
+  );
+  expect(updateRequests).toEqual([
+    { status: 'open', expectedVersion: 4 },
+  ]);
+
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  expect(updateRequests).toEqual([
+    { status: 'open', expectedVersion: 4 },
+    { status: 'in_progress', expectedVersion: 5 },
+  ]);
+});
+
+test('should retain the latest conflict snapshot and create draft when a deliberate resave transiently fails and is retried', async () => {
+  const latest = {
+    batchId: 'BATCH-0003',
+    assignee: '최신 담당자',
+    content: '최신 조치',
+    status: 'in_progress' as const,
+    version: 6,
+    updatedAt: '2026-12-11T08:14:00.000Z',
+  };
+  const updateVersions: number[] = [];
+  let patchAttempt = 0;
+  server.use(
+    http.post('*/api/action-items', () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_CONFLICT',
+          message:
+            '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+          latestActionItem: latest,
+        },
+        { status: 409 },
+      ),
+    ),
+    http.patch('*/api/action-items/:batchId', async ({ request }) => {
+      patchAttempt += 1;
+      const body = (await request.json()) as {
+        assignee: string;
+        content: string;
+        status: string;
+        expectedVersion: number;
+      };
+      updateVersions.push(body.expectedVersion);
+
+      if (patchAttempt === 1) {
+        return HttpResponse.json(
+          { message: 'private storage outage' },
+          { status: 503 },
+        );
+      }
+
+      return HttpResponse.json({
+        ...latest,
+        assignee: body.assignee,
+        content: body.content,
+        status: body.status,
+        version: latest.version + 1,
+      });
+    }),
+  );
+  renderApp(<QualityDashboard />);
+
+  fireEvent.click(
+    (
+      await screen.findByRole('cell', { name: 'BATCH-0003' })
+    ).closest('tr') as HTMLElement,
+  );
+  const drawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  fireEvent.change(within(drawer).getByLabelText('담당자'), {
+    target: { value: '보존할 초안 담당자' },
+  });
+  fireEvent.change(within(drawer).getByLabelText('조치 내용'), {
+    target: { value: '보존할 초안 조치' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+  await within(drawer).findByText('최신 담당자', { selector: 'dd' });
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  expect(
+    await within(drawer).findByText(
+      '시정조치를 저장하지 못했습니다. 다시 시도해 주세요.',
+    ),
+  ).toBeInTheDocument();
+  expect(
+    within(drawer).getByText('최신 담당자', { selector: 'dd' }),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByText('최신 조치')).toBeInTheDocument();
+  expect(within(drawer).getByLabelText('담당자')).toHaveValue(
+    '보존할 초안 담당자',
+  );
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '보존할 초안 조치',
+  );
+  expect(updateVersions).toEqual([6]);
+
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  expect(updateVersions).toEqual([6, 6]);
+});
+
+test('should preserve an actually invalid stale status until a valid option is selected for deliberate resave', async () => {
+  await seedActionItem({
+    batchId: 'BATCH-0007',
+    assignee: '기존 담당자',
+    content: '기존 조치',
+  });
+  const latest = {
+    batchId: 'BATCH-0007',
+    assignee: '완료한 담당자',
+    content: '완료한 조치',
+    status: 'done' as const,
+    version: 9,
+    updatedAt: '2026-12-11T08:15:00.000Z',
+  };
+  const updateRequests: Array<{ status: string; expectedVersion: number }> =
+    [];
+  server.use(
+    http.patch('*/api/action-items/:batchId', async ({ request }) => {
+      const body = (await request.json()) as {
+        status: string;
+        expectedVersion: number;
+      };
+      updateRequests.push({
+        status: body.status,
+        expectedVersion: body.expectedVersion,
+      });
+
+      return updateRequests.length === 1
+        ? HttpResponse.json(
+            {
+              code: 'ACTION_ITEM_CONFLICT',
+              message:
+                '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+              latestActionItem: latest,
+            },
+            { status: 409 },
+          )
+        : HttpResponse.json({ ...latest, ...body, version: 10 });
+    }),
+  );
+  renderApp(<QualityDashboard />);
+
+  fireEvent.click(
+    (
+      await screen.findByRole('cell', { name: 'BATCH-0007' })
+    ).closest('tr') as HTMLElement,
+  );
+  const drawer = await screen.findByRole('dialog', {
+    name: '시정조치 수정',
+  });
+  fireEvent.change(within(drawer).getByLabelText('상태'), {
+    target: { value: 'open' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+
+  expect(
+    await within(drawer).findByText('완료한 담당자'),
+  ).toBeInTheDocument();
+  expect(within(drawer).getByLabelText('상태')).toHaveValue('open');
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  expect(
+    await within(drawer).findByText(
+      '상태는 최신 기록에서 선택할 수 있는 값이어야 합니다.',
+    ),
+  ).toBeInTheDocument();
+  expect(updateRequests).toEqual([
+    { status: 'open', expectedVersion: 1 },
+  ]);
+  expect(within(drawer).getByLabelText('상태')).toHaveValue('open');
+
+  fireEvent.change(within(drawer).getByLabelText('상태'), {
+    target: { value: 'done' },
+  });
+  fireEvent.click(
+    within(drawer).getByRole('button', {
+      name: '최신 기록을 기준으로 다시 저장',
+    }),
+  );
+
+  await waitFor(() => expect(drawer).not.toBeInTheDocument());
+  expect(updateRequests.at(-1)).toEqual({
+    status: 'done',
+    expectedVersion: 9,
+  });
+});
+
 test('should not forward incoming request headers to the loopback action-item stand-in', async () => {
   let forwardedHeaders: Headers | undefined;
   server.use(

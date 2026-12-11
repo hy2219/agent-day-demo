@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseActionItemConflictError } from '@/features/quality/api/create-action-item';
 import {
   parseActionItemTransitionError,
   updateActionItemInputSchema,
@@ -37,8 +38,15 @@ export const PATCH = async (
       headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
+    const conflictError = parseActionItemConflictError(error);
     const transitionError = parseActionItemTransitionError(error);
 
+    if (conflictError) {
+      return NextResponse.json(conflictError, {
+        status: 409,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
     if (transitionError) {
       return NextResponse.json(transitionError, {
         status: 422,

@@ -26,6 +26,44 @@ export type CreateActionItemInput = z.infer<
   typeof createActionItemInputSchema
 >;
 
+export const actionItemConflictErrorSchema = z
+  .object({
+    status: z.literal(409),
+    body: z
+      .object({
+        code: z.literal('ACTION_ITEM_CONFLICT'),
+        message: z.string(),
+        latestActionItem: z
+          .object({
+            batchId: z.string(),
+            assignee: z.string(),
+            content: z.string(),
+            status: z.enum(['open', 'in_progress', 'done']),
+            version: z.number().int().positive(),
+            updatedAt: z.string().datetime(),
+          })
+          .strict(),
+      }),
+  })
+  .strict()
+  .transform(({ body }) => ({
+    code: body.code,
+    message:
+      '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.',
+    latestActionItem: body.latestActionItem,
+  }));
+
+export const parseActionItemConflictError = (error: unknown) => {
+  if (!(error instanceof ApiError)) return null;
+
+  const result = actionItemConflictErrorSchema.safeParse({
+    status: error.status,
+    body: error.responseBody,
+  });
+
+  return result.success ? result.data : null;
+};
+
 export const actionItemIneligibleErrorSchema = z
   .object({
     status: z.literal(422),
