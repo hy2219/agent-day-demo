@@ -80,4 +80,13 @@ flowchart LR
 
 공용 UI 패키지는 고정본 v0.0.2의 `ui/` 부품(Button, Form·FormDrawer, Input, Textarea, Select, Switch, Dialog, Drawer, Table, Dropdown, Notifications, Spinner, Link)을 현재 안정 의존성으로 옮긴 것이고, 고정본에 없는 Card와 Badge를 더했습니다: Tailwind 4는 `@config`로 고정본과 같은 프리셋(`tailwind-preset.cjs`)을 읽고, Storybook 프레임워크는 `@storybook/nextjs-vite`, 폼 스키마는 앱과 같은 zod 4입니다. `Button`은 `asChild`일 때 자식 요소 하나를 그대로 렌더합니다. 화면에 필요한 부품이 없으면 그 부품을 스토리와 함께 `ui/`에 먼저 만든 뒤 앱에서 가져다 씁니다.
 
+## 품질 대시보드의 설계 근거
+
+| 관심사 | 관행과 근거 | 이 저장소에 적용할 경계 |
+| --- | --- | --- |
+| 화면과 읽기·쓰기 요청 | `routing`, `api-layer`: 고정본 `app/src/app/app/discussions/page.tsx`, `app/src/features/discussions/api/get-discussions.ts`, `update-discussion.ts` | `/dashboard` 라우트가 품질 기능을 조립합니다. 브라우저는 비공개 앱과 같은 주소로만 요청하고, 앱 서버에서만 루프백 시험용 서버에 연결합니다(`app/src/config/env.ts`, `app/src/features/connection/api/get-connection.ts`). `/`의 연결 확인은 유지합니다. |
+| 조치 양식과 목록 | `forms`, `ui-components`: 고정본 `app/src/features/discussions/components/update-discussion.tsx`; 기존 `ui/src/components/{form,drawer,table,card,badge}/` | 공용 Table, Card, Badge, Switch와 FormDrawer를 재사용합니다. 행으로 열기 등 공용 동작이 필요하면 업무 용어 없는 스토리와 동작 확인을 먼저 둡니다. |
+| 시험용 자료와 기록 | `local-standins`: `app/mock-server.ts`, 고정본 `app/src/testing/mocks/db.ts`의 Node 파일 저장·복원 | 읽기는 지정된 CSV, 쓰기는 시험용 파일의 `action_items`만 사용합니다. 실제 시스템과 연결하거나 기록을 커밋하지 않습니다. 자동 확인은 별도 저장 공간을 사용합니다. |
+| 검증 | `app-tests`, `e2e`: `app/src/app/__tests__/connection.test.tsx`, `app/e2e/tests/smoke.spec.ts` | 기존 연결 확인을 보존하고 각 새 사용자 여정을 독립적으로 확인합니다. 화면 테스트와 브라우저 확인은 같은 시험용 요청 규칙을 따릅니다. |
+
 [기능 지도](FEATURE_MAP.md) | [버전](VERSIONS.md) | [질문과 답](OPEN_QUESTIONS.md)
