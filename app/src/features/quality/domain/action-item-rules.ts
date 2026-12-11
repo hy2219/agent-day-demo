@@ -12,8 +12,6 @@ export const canTransitionActionStatus = (
 export const getNextActionStatuses = (
   current: ActionStatus,
 ): ActionStatus[] =>
-  current === 'open'
-    ? ['open', 'in_progress']
-    : current === 'in_progress'
-      ? ['in_progress', 'done']
-      : ['done'];
+  (['open', 'in_progress', 'done'] as const).filter((next) =>
+    canTransitionActionStatus(current, next),
+  );
