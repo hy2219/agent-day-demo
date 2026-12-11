@@ -1,14 +1,21 @@
 # 업무 지도
 
-아래 대시보드는 후보 기능이며 이번 구현 범위가 아니다. 근거는 2026-12-10 원 요청과 `.scratch/interview.md` Q-001·002다.
+생산 품질 조회 및 시정조치(CAPA) 대시보드의 업무 규칙은 [원 요청](../specs/004-quality-capa-dashboard/request.md)과 인터뷰(Q-001·002, [Q-005](OPEN_QUESTIONS.md#q-005), [Q-006](OPEN_QUESTIONS.md#q-006))를 따른다.
 
-| 업무 영역 | 확인된 규칙 | 근거 |
+## 제품에 반영된 업무 규칙
+
+| 업무 영역 | 규칙과 코드 근거 | 원 요청·인터뷰 근거 |
 | --- | --- | --- |
-| 생산 품질 조회 | 원본 행 순서로 `BATCH-0001`~`BATCH-3240`을 붙여 목록·요약을 제공한다. 상단에는 전체 배치 수, 평균 불량률, 위험 배치 수, 평균 다운타임을 표시한다. | 원 요청: “GET /api/batches, GET /api/summary”, “전체 배치 수, 평균 불량률, 위험 배치 수, 평균 다운타임” |
-| 위험 판정 | 경고 기준을 초과한 배치만 강조·필터링한다. 기본값은 4.5이며 기준은 브라우저에만 저장되어 새로고침 후에도 유지된다. 같은 기준을 위험 배치 수와 새 조치 가능 여부에도 적용한다. | 원 요청 “4.5 초과”; Q-001 “기본 4.5로 하되, 설정에서 쉽게 바꿀 수 있게 해 줘”; Q-002 `threshold_storage=a` |
-| 시정조치 | 위험 배치에만 신규 조치 한 건을 등록하며 이후 같은 건을 수정한다. 담당자를 직접 입력하고 상태는 열림 → 진행 → 완료로만 바꾼다. 위험 해제 후에도 기존 조치는 조회·수정할 수 있다. | Q-001 “직접 입력하게 해 줘”; Q-002 `action_count=a`, `status_transitions=a`, `existing_actions=a` |
-| 저장·접근 | 조치는 `action_items`에 저장해 같은 Codespace에서 서버를 재시작해도 유지한다. Codespace 삭제 후 복구는 제외한다. 화면과 서버 요청은 소유자만 이용한다. | 원 요청 `action_items`; Q-002 `action_storage=a`, `access=a` |
+| 생산 품질 조회 | `data/manufacturing_defect_dataset.csv`(3,240행)를 읽기 전용으로 불러와 원본 행 순서로 `BATCH-0001`~`BATCH-3240`을 부여하고 `GET /api/batches`(한 쪽 20건, 총 162쪽, 각 배치에 `actionItem` 결합)와 `GET /api/summary`를 제공한다. `/dashboard` 상단에 전체 배치 수(3,240), 평균 불량률(2.75%), 위험 배치 수(기본 기준 376), 평균 다운타임 비율(2.50%) 카드 4장을 한 줄에 표시한다(`app/src/features/quality/domain/quality-rules.ts`, `app/src/testing/mocks/csv-batches.ts`, `app/src/testing/mocks/handlers/quality.ts`, `app/src/app/dashboard/_components/quality-dashboard.tsx`). 기존 `/` 연결 확인 화면은 유지한다. | 원 요청: “GET /api/batches, GET /api/summary”, “전체 배치 수, 평균 불량률, 위험 배치 수, 평균 다운타임”; Q-005 (2026-12-11): “평균 다운타임 비율 (추천: 비율임을 명확히 표시)” |
+| 위험 판정과 조건부 소수 자릿수 | 반올림 전 원본 불량률이 경고 기준을 엄격히 초과(`defectRate > threshold`)할 때만 위험 배치로 판정하며, 기준과 같은 값은 위험이 아니다(`isRiskBatch`). 위험 행만 강조(`bg-destructive/10`)와 “위험” 배지로 구분하고 “위험 배치만” 필터와 위험 배치 수 집계에 같은 기준을 적용한다. 불량률은 기본 소수 둘째 자리(`toFixed(2)`)에 `%`를 붙이며, 실제 값이 기준과 다른데 반올림 결과가 기준과 같게 보일 때만 차이가 드러날 때까지 자릿수를 늘린다(`formatDefectRate`, 예: 기준 4.5에서 `BATCH-0291` → `4.504%`). | 원 요청 “4.5 초과”; Q-001 “기본 4.5로 하되, 설정에서 쉽게 바꿀 수 있게 해 줘”; Q-006 (2026-12-11) 조건부 소수 자릿수 규칙 |
+| 경고 기준 저장 | 기본값은 `4.5`, 유효 범위는 `0~100` 소수다(`parseWarningThreshold`). 잘못된 입력은 기존 기준과 결과를 유지한 채 “0~100 사이의 숫자를 입력해 주세요.”를 표시한다. 유효 값은 브라우저별 `localStorage` 키 `quality-dashboard.warning-threshold`에 저장해 새로고침·SSR 하이드레이션 후에도 복원하며(`useWarningThreshold`), 필터 전환이나 기준 변경 시 목록을 1쪽으로 되돌린다. | Q-002 `threshold_storage=a` |
+| 실패 처리와 재시도 | 요약이나 목록을 불러오지 못하면 `0`이나 빈 목록으로 숨기지 않고 “배치 품질 정보를 불러오지 못했습니다.”와 “다시 시도”를 표시한다. 재시도 시 현재 필터(`riskOnly`), 쪽(`page`), 경고 기준을 유지해 실패한 읽기만 다시 요청한다. | Q-006 (2026-12-11) 읽기 실패 재시도 규칙 |
+| 시정조치(CAPA) 등록·수정과 상태 전이 | 배치 품질 목록 헤더에 “클릭하여 시정조치 등록” 안내를 두고 행 안에 별도 버튼 없이 위험 배치(또는 기존 시정조치가 있는 배치) 행 클릭·`Enter`/`Space`로 오른쪽 패널(`ActionItemDrawer`)을 연다. 배치당 시정조치는 최대 1건이며 신규 등록은 기존 조치가 없고 현재 경고 기준에서 위험 배치(`isRiskBatch`)인 존재하는 배치만 허용한다(불가 시 `422` “이 배치에는 새 시정조치를 등록할 수 없습니다.”). 담당자와 조치 내용은 직접 입력하며 공백 제거 후 비어 있으면 “필수 입력입니다.”로 거절한다. 신규 상태는 항상 “열림”(`open`)이고, 수정 시 상태는 “열림 → 진행 → 완료”(`open → in_progress → done`) 순서로만 전이하며 같은 상태 유지(완료 상태에서 담당자·조치 내용 수정 포함)만 허용한다(건너뛰기·되돌리기 시 `422` “상태는 열림 → 진행 → 완료 순서로만 바꿀 수 있습니다.”). 경고 기준 변경으로 위험에서 벗어난 배치도 기존 시정조치가 있으면 전체 목록(“위험 배치만” 해제 상태)에서 계속 열고 수정할 수 있다(`app/src/features/quality/domain/action-item-rules.ts`, `app/src/features/quality/components/action-item-drawer.tsx`, `app/src/app/dashboard/_components/quality-dashboard.tsx`). | 원 요청 “시정조치(CAPA) 등록·수정”; Q-001 “직접 입력하게 해 줘”; Q-002 `action_count=a`, `status_transitions=a`, `existing_actions=a` |
+| 시정조치 영속 저장과 동시성 충돌 해결 | 시정조치는 직렬 쓰기 큐(`enqueueWrite`)와 같은 디렉터리 임시 파일+`rename` 원자적 교체로 로컬 JSON 파일(기본 `.scratch/action-items.json`, E2E 실행 시 `MOCK_RUN_OWNER/action-items.json`, Vitest 실행 시 테스트별 임시 파일)에 저장되어 같은 Codespace에서 시험용 서버 재시작 후에도 마지막 저장 기록이 복원된다. 각 기록은 양의 정수 `version`(신규 `1`, 수정 시 `+1`)을 가지며, 중복 등록이나 `expectedVersion` 불일치 수정은 덮어쓰지 않고 `409`와 `{ code: 'ACTION_ITEM_CONFLICT', message: '다른 사용자가 먼저 시정조치를 저장했습니다. 최신 기록을 확인하세요.', latestActionItem }`을 반환한다. 화면은 충돌이나 일시적 저장 실패(“시정조치를 저장하지 못했습니다. 다시 시도해 주세요.”) 시 패널과 작성 중인 입력 초안을 보존하고, 충돌 시 최신 담당자·최신 조치 내용·최신 상태를 보여 준 뒤 사용자가 의도적으로 “최신 기록을 기준으로 다시 저장”을 선택한 경우에만 최신 `version`으로 재전송한다(`app/src/testing/mocks/action-items-store.ts`, `app/src/testing/mocks/handlers/action-items.ts`, `app/src/features/quality/components/action-item-drawer.tsx`). | Q-002 `action_storage=a`; Q-006 (2026-12-11) `3a. 입력을 보존하고 최신 기록을 확인한 뒤 다시 저장 여부 선택 (추천)` |
+| 비공개 접근 경계 | `/`·`/dashboard`와 동일 출처 `/api/batches`·`/api/summary`·`/api/action-items`·`/api/action-items/[batchId]`는 Codespaces Private 포트 `3000`으로 소유자만 이용한다. 앱 서버 Route Handler가 `Content-Type: application/json`·엄격 Zod 계약을 검증하고 수신 헤더를 전달하지 않은 채 미전달 루프백 시험용 서버(`127.0.0.1:3101`, 서버 1초·브라우저 10초 타임아웃)로 전달하며 `Cache-Control: no-store`를 설정한다. 허용 목록 외 요청은 시험용 서버가 `403`, 앱 동일 출처 `GET /api/action-items`는 `405`로 거부한다. | Q-002 `access=a`, Q-004 |
 
-후보 사용자 여정: 생산 품질 담당자가 요약을 확인하고 위험 배치만 골라 해당 배치의 시정조치 한 건을 등록·수정한다. 회사 계정 로그인, 이메일 자동 발송, 엑셀 다운로드는 후보 기능에서도 제외한다(원 요청).
+## 현재 앱에 없는 영역과 제외 범위
 
-원본 위치는 `data/manufacturing_defect_dataset.csv`다. 인터뷰에 기록된 원본 확인 내용만 인용했으며 워킹 스켈레톤은 원본을 읽거나 쓰지 않는다. 이후 업무 변경의 근거는 새 요청에 담긴 설명과 명시된 자료로 한정한다.
+- **요청 제외 항목**: 시정조치 삭제, 삭제된 Codespace의 복구, 회사 계정 로그인·역할, 이메일 자동 발송, 엑셀 다운로드는 제외한다(원 요청·`specs/005-capa-actions/spec.md`).
+
+원본 위치는 `data/manufacturing_defect_dataset.csv`다(읽기 전용). 이후 업무 변경의 근거는 새 요청에 담긴 설명과 명시된 자료로 한정한다.

@@ -132,18 +132,28 @@ export type TableProps<Entry> = {
   data: Entry[];
   columns: TableColumn<Entry>[];
   pagination?: TablePaginationProps;
+  getRowClassName?: (entry: Entry) => string | undefined;
+  onRowClick?: (entry: Entry) => void;
+  isRowInteractive?: (entry: Entry) => boolean;
+  getRowAriaLabel?: (entry: Entry) => string | undefined;
+  emptyMessage?: React.ReactNode;
 };
 
 export const Table = <Entry extends { id: string }>({
   data,
   columns,
   pagination,
+  getRowClassName,
+  onRowClick,
+  isRowInteractive,
+  getRowAriaLabel,
+  emptyMessage = 'No Entries Found',
 }: TableProps<Entry>) => {
-  if (!data?.length) {
+  if (!data.length) {
     return (
       <div className="flex h-80 flex-col items-center justify-center bg-background text-muted-foreground">
         <ArchiveX className="size-16" />
-        <h4>No Entries Found</h4>
+        <h4>{emptyMessage}</h4>
       </div>
     );
   }
@@ -152,21 +162,74 @@ export const Table = <Entry extends { id: string }>({
       <TableElement>
         <TableHeader>
           <TableRow>
-            {columns.map((column, index) => (
-              <TableHead key={column.title + index}>{column.title}</TableHead>
+            {columns.map((column) => (
+              <TableHead key={column.title}>
+                {column.title}
+              </TableHead>
             ))}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((entry, entryIndex) => (
-            <TableRow key={entry?.id || entryIndex}>
-              {columns.map(({ Cell, field, title }, columnIndex) => (
-                <TableCell key={title + columnIndex}>
-                  {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
+          {data.map((entry) => {
+            const interactive = isRowInteractive?.(entry) ?? false;
+            const activate = (element: HTMLElement) => {
+              if (!interactive) return;
+
+              element.focus();
+              onRowClick?.(entry);
+            };
+
+            return (
+              <TableRow
+                key={entry.id}
+                className={getRowClassName?.(entry)}
+                tabIndex={interactive ? 0 : undefined}
+                aria-label={
+                  interactive ? getRowAriaLabel?.(entry) : undefined
+                }
+                onClick={
+                  interactive
+                    ? (event) => {
+                        const nestedControl = (
+                          event.target as HTMLElement
+                        ).closest(
+                          'a,button,input,select,textarea,[role="button"],[tabindex]:not(tr)',
+                        );
+
+                        if (nestedControl) return;
+                        activate(event.currentTarget);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  interactive
+                    ? (event) => {
+                        const nestedControl = (
+                          event.target as HTMLElement
+                        ).closest(
+                          'a,button,input,select,textarea,[role="button"],[tabindex]:not(tr)',
+                        );
+
+                        if (
+                          nestedControl ||
+                          (event.key !== 'Enter' && event.key !== ' ')
+                        ) {
+                          return;
+                        }
+                        event.preventDefault();
+                        activate(event.currentTarget);
+                      }
+                    : undefined
+                }
+              >
+                {columns.map(({ Cell, field, title }) => (
+                  <TableCell key={title}>
+                    {Cell ? <Cell entry={entry} /> : `${entry[field]}`}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })}
         </TableBody>
       </TableElement>
 

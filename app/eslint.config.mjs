@@ -9,6 +9,43 @@ export default defineConfig([
     files: ['**/*.cjs'],
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'import/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: './src/features/connection',
+              from: './src/features',
+              except: ['./connection'],
+            },
+            {
+              target: './src/features/quality',
+              from: './src/features',
+              except: ['./quality'],
+            },
+            {
+              target: './src/features',
+              from: './src/app',
+            },
+            {
+              target: [
+                './src/components',
+                './src/hooks',
+                './src/lib',
+                './src/types',
+                './src/utils',
+                './src/config',
+              ],
+              from: ['./src/features', './src/app'],
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     '.next/**',
     'reports/**',

@@ -35,7 +35,7 @@ const PaginationItem = React.forwardRef<
   HTMLLIElement,
   React.ComponentProps<'li'>
 >(({ className, ...props }, ref) => (
-  <li ref={ref} className={cn('', className)} {...props} />
+  <li ref={ref} className={className} {...props} />
 ));
 PaginationItem.displayName = 'PaginationItem';
 
@@ -71,31 +71,31 @@ PaginationLink.displayName = 'PaginationLink';
 
 const PaginationPrevious = ({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label="Go to previous page"
     size="default"
     className={cn('gap-1 pl-2.5', className)}
     {...props}
   >
     <ChevronLeftIcon className="size-4" />
-    <span>Previous</span>
+    <span>{children}</span>
   </PaginationLink>
 );
 PaginationPrevious.displayName = 'PaginationPrevious';
 
 const PaginationNext = ({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (
   <PaginationLink
-    aria-label="Go to next page"
     size="default"
     className={cn('gap-1 pr-2.5', className)}
     {...props}
   >
-    <span>Next</span>
+    <span>{children}</span>
     <ChevronRightIcon className="size-4" />
   </PaginationLink>
 );
@@ -111,7 +111,6 @@ const PaginationEllipsis = ({
     {...props}
   >
     <DotsHorizontalIcon className="size-4" />
-    <span className="sr-only">More pages</span>
   </span>
 );
 PaginationEllipsis.displayName = 'PaginationEllipsis';
@@ -130,21 +129,50 @@ export type TablePaginationProps = {
   totalPages: number;
   currentPage: number;
   rootUrl: string;
+  onPageChange?: (page: number) => void;
+  previousLabel?: string;
+  nextLabel?: string;
 };
 
 export const TablePagination = ({
   totalPages,
   currentPage,
   rootUrl,
+  onPageChange,
+  previousLabel = 'Previous',
+  nextLabel = 'Next',
 }: TablePaginationProps) => {
   const createHref = (page: number) => `${rootUrl}?page=${page}`;
+  const createPageHandler = (page: number) => {
+    if (page === currentPage) {
+      return (event: React.MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault();
+      };
+    }
+
+    return onPageChange
+      ? (event: React.MouseEvent<HTMLAnchorElement>) => {
+          event.preventDefault();
+          onPageChange(page);
+        }
+      : undefined;
+  };
+  const visiblePages = [currentPage - 1, currentPage, currentPage + 1].filter(
+    (page) => page > 0 && page <= totalPages,
+  );
 
   return (
     <Pagination className="justify-end py-8">
       <PaginationContent>
         {currentPage > 1 && (
           <PaginationItem>
-            <PaginationPrevious href={createHref(currentPage - 1)} />
+            <PaginationPrevious
+              href={createHref(currentPage - 1)}
+              aria-label={previousLabel}
+              onClick={createPageHandler(currentPage - 1)}
+            >
+              {previousLabel}
+            </PaginationPrevious>
           </PaginationItem>
         )}
         {currentPage > 2 && (
@@ -152,25 +180,22 @@ export const TablePagination = ({
             <PaginationEllipsis />
           </PaginationItem>
         )}
-        {currentPage > 1 && (
-          <PaginationItem>
-            <PaginationLink href={createHref(currentPage - 1)}>
-              {currentPage - 1}
+        {visiblePages.map((page) => (
+          <PaginationItem
+            key={page}
+            className={
+              page === currentPage ? 'rounded-md bg-muted' : undefined
+            }
+          >
+            <PaginationLink
+              href={createHref(page)}
+              isActive={page === currentPage}
+              onClick={createPageHandler(page)}
+            >
+              {page}
             </PaginationLink>
           </PaginationItem>
-        )}
-        <PaginationItem className="rounded-md bg-muted">
-          <PaginationLink href={createHref(currentPage)}>
-            {currentPage}
-          </PaginationLink>
-        </PaginationItem>
-        {totalPages > currentPage && (
-          <PaginationItem>
-            <PaginationLink href={createHref(currentPage + 1)}>
-              {currentPage + 1}
-            </PaginationLink>
-          </PaginationItem>
-        )}
+        ))}
         {totalPages > currentPage + 1 && (
           <PaginationItem>
             <PaginationEllipsis />
@@ -178,7 +203,13 @@ export const TablePagination = ({
         )}
         {currentPage < totalPages && (
           <PaginationItem>
-            <PaginationNext href={createHref(totalPages)} />
+            <PaginationNext
+              href={createHref(currentPage + 1)}
+              aria-label={nextLabel}
+              onClick={createPageHandler(currentPage + 1)}
+            >
+              {nextLabel}
+            </PaginationNext>
           </PaginationItem>
         )}
       </PaginationContent>
