@@ -77,3 +77,11 @@ export const HighlightedRow: Story = {
     },
   },
 };
+
+export const EmptyWithCustomMessage: Story = {
+  args: {
+    data: [],
+    columns: [{ title: 'Name', field: 'name' }],
+    emptyMessage: '현재 기준에 해당하는 위험 배치가 없습니다.',
+  },
+};

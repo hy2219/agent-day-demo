@@ -209,6 +209,11 @@ export const QualityDashboard = () => {
         </div>
         <Table
           data={batchesQuery.data.data}
+          emptyMessage={
+            riskOnly
+              ? '현재 기준에 해당하는 위험 배치가 없습니다.'
+              : undefined
+          }
           getRowClassName={(entry) =>
             isRiskBatch(entry.defectRate, warningThreshold)
               ? 'bg-destructive/10'

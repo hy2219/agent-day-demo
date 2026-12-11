@@ -10,6 +10,24 @@ type Entry = {
 
 const columns = [{ title: 'Value', field: 'value' as const }];
 
+test('should render the default empty message when omitted and a custom empty message when provided', () => {
+  const { rerender } = render(<Table data={[]} columns={columns} />);
+
+  expect(screen.getByText('No Entries Found')).toBeInTheDocument();
+
+  rerender(
+    <Table
+      data={[]}
+      columns={columns}
+      emptyMessage="현재 기준에 해당하는 위험 배치가 없습니다."
+    />,
+  );
+
+  expect(
+    screen.getByText('현재 기준에 해당하는 위험 배치가 없습니다.'),
+  ).toBeInTheDocument();
+});
+
 test('should apply optional row class names while keeping neutral catalog defaults', () => {
   const data = [
     { id: 'one', value: 'Standard' },

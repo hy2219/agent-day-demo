@@ -181,6 +181,36 @@ test('should persist a valid warning threshold across reloads and reject invalid
   ).toHaveValue('4.75');
 });
 
+test('should show the empty risk-batch message when no batches exceed the threshold and restore the full list when cleared', async () => {
+  localStorage.setItem('quality-dashboard.warning-threshold', '100');
+  renderApp(<QualityDashboard />);
+
+  const batchList = await screen.findByRole('region', {
+    name: '배치 품질 목록',
+  });
+  const riskOnly = screen.getByRole('switch', { name: '위험 배치만' });
+  fireEvent.click(riskOnly);
+
+  expect(
+    await screen.findByText(
+      '현재 기준에 해당하는 위험 배치가 없습니다.',
+    ),
+  ).toBeInTheDocument();
+  expect(within(batchList).queryByRole('table')).not.toBeInTheDocument();
+  expect(riskOnly).toBeChecked();
+
+  fireEvent.click(riskOnly);
+
+  const table = await within(batchList).findByRole('table');
+  expect(within(table).getAllByRole('row')).toHaveLength(21);
+  expect(
+    within(table).getByRole('cell', { name: 'BATCH-0001' }),
+  ).toBeInTheDocument();
+  expect(
+    within(table).getByRole('cell', { name: 'BATCH-0020' }),
+  ).toBeInTheDocument();
+});
+
 test('should synchronize the saved warning threshold input after SSR hydration', async () => {
   localStorage.setItem('quality-dashboard.warning-threshold', '4.75');
   const queryClient = new QueryClient();

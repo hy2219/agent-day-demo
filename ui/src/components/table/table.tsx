@@ -133,6 +133,7 @@ export type TableProps<Entry> = {
   columns: TableColumn<Entry>[];
   pagination?: TablePaginationProps;
   getRowClassName?: (entry: Entry) => string | undefined;
+  emptyMessage?: React.ReactNode;
 };
 
 export const Table = <Entry extends { id: string }>({
@@ -140,12 +141,13 @@ export const Table = <Entry extends { id: string }>({
   columns,
   pagination,
   getRowClassName,
+  emptyMessage = 'No Entries Found',
 }: TableProps<Entry>) => {
   if (!data?.length) {
     return (
       <div className="flex h-80 flex-col items-center justify-center bg-background text-muted-foreground">
         <ArchiveX className="size-16" />
-        <h4>No Entries Found</h4>
+        <h4>{emptyMessage}</h4>
       </div>
     );
   }
