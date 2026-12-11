@@ -2,8 +2,8 @@
   "slice": "005-capa-actions",
   "base": "896335df817612c95b86141e2c9e29e48782611b",
   "startedAt": "2026-12-11T06:56:22.657Z",
-  "stage": 7,
-  "ac": "AC-3",
+  "stage": 2,
+  "ac": "AC-4",
   "acs": [
     "AC-1",
     "AC-2",
@@ -107,7 +107,8 @@
           "test": "should prevent opening a new action on non-risk rows and show the ineligible batch message without creating a record",
           "file": "app/src/app/dashboard/__tests__/quality-dashboard.test.tsx"
         }
-      ]
+      ],
+      "startedAt": "e7d47bbe3df1555cee3152017b674c3d8694bc51"
     },
     {
       "id": "T005",
@@ -170,17 +171,18 @@
       ]
     }
   ],
-  "cycle": 3,
+  "cycle": 4,
   "acsDone": [
     "AC-1",
-    "AC-2"
+    "AC-2",
+    "AC-3"
   ],
   "reviewRounds": {
     "5": 0
   },
   "driftRestarts": 0,
   "blocked": null,
-  "seq": 106,
+  "seq": 112,
   "verdicts": [
     {
       "seq": 1,
@@ -373,6 +375,14 @@
       "value": "PASS",
       "note": "builder: stage 6 reviewed; no cycle test tidy-ups required",
       "at": "2026-12-11T07:38:27.232Z"
+    },
+    {
+      "seq": 112,
+      "stage": 7,
+      "ac": "AC-3",
+      "value": "PASS",
+      "note": "builder: froze the activated batch id and persisted action snapshot, verified deferred refetch never changes create mode, drained async store writes, and stabilized table assertions",
+      "at": "2026-12-11T07:47:39.140Z"
     }
   ],
   "evidence": [
@@ -2377,9 +2387,114 @@
       "head": "2505783d48ea061033324f6ec3b0e4554939b993",
       "uncommitted": true,
       "at": "2026-12-11T07:45:24.941Z"
+    },
+    {
+      "seq": 107,
+      "stage": 7,
+      "ac": "AC-3",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts`"
+      ],
+      "tail": "slice: the command left 2 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796975138313-0.9998887261008205): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "e7d47bbe3df1555cee3152017b674c3d8694bc51",
+      "uncommitted": false,
+      "at": "2026-12-11T07:45:43.590Z"
+    },
+    {
+      "seq": 108,
+      "stage": 7,
+      "ac": "AC-3",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts`"
+      ],
+      "tail": "slice: the command left 2 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796975148769-0.19520039265440303): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "e7d47bbe3df1555cee3152017b674c3d8694bc51",
+      "uncommitted": false,
+      "at": "2026-12-11T07:45:54.090Z"
+    },
+    {
+      "seq": 109,
+      "stage": 7,
+      "ac": "AC-3",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts`"
+      ],
+      "tail": "slice: the command left 2 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796975166367-0.29378970148051997): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "e7d47bbe3df1555cee3152017b674c3d8694bc51",
+      "uncommitted": false,
+      "at": "2026-12-11T07:46:11.598Z"
+    },
+    {
+      "seq": 110,
+      "stage": 7,
+      "ac": "AC-3",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts`"
+      ],
+      "tail": "slice: the command left 2 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796975179346-0.9684587649288712): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "e7d47bbe3df1555cee3152017b674c3d8694bc51",
+      "uncommitted": false,
+      "at": "2026-12-11T07:46:24.686Z"
+    },
+    {
+      "seq": 111,
+      "stage": 7,
+      "ac": "AC-3",
+      "cycle": 3,
+      "command": "just format",
+      "exit": 1,
+      "targetsCycleTest": false,
+      "outputNamesCycleTest": false,
+      "targetedTests": [],
+      "namedTests": [],
+      "writtenTests": [
+        "`should reload the latest created and updated action item from an independent fresh JSON store instance after stand-in restart` in `app/src/app/api/action-items/__tests__/action-items-routes.test.ts`"
+      ],
+      "tail": "slice: the command left 2 file(s) or folder(s) in its temporary directory (v8-compile-cache-1000, yarn--1796975246465-0.5579316339127214): a test removes what it creates (afterEach or finally), or a repeated run such as mutation fills the disk; fix that and run again; a tool's own cache that belongs there goes on `language.tmp_caches` (name patterns) in .harness/code-rules.json",
+      "highlights": [],
+      "compileFailure": false,
+      "head": "e7d47bbe3df1555cee3152017b674c3d8694bc51",
+      "uncommitted": false,
+      "at": "2026-12-11T07:47:31.731Z"
     }
   ],
-  "digest": "c3e52122ebf78b6c",
+  "digest": "23b8ca2aa923ec33",
   "handoffs": {
     "plan-T004": 1,
     "cycle-3": 1
