@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 import { warningThresholdSchema } from '@/features/quality/api/get-summary';
-import { api } from '@/lib/api-client';
+import { api, ApiError } from '@/lib/api-client';
 import { MutationConfig } from '@/lib/react-query';
 import { ActionItem } from '@/types/api';
 
@@ -18,6 +18,32 @@ export const createActionItemInputSchema = z
 export type CreateActionItemInput = z.infer<
   typeof createActionItemInputSchema
 >;
+
+export const actionItemIneligibleErrorSchema = z
+  .object({
+    status: z.literal(422),
+    body: z
+      .object({
+        code: z.literal('ACTION_ITEM_INELIGIBLE'),
+        message: z.literal(
+          '이 배치에는 새 시정조치를 등록할 수 없습니다.',
+        ),
+      })
+      .strict(),
+  })
+  .strict()
+  .transform(({ body }) => body);
+
+export const parseActionItemIneligibleError = (error: unknown) => {
+  if (!(error instanceof ApiError)) return null;
+
+  const result = actionItemIneligibleErrorSchema.safeParse({
+    status: error.status,
+    body: error.responseBody,
+  });
+
+  return result.success ? result.data : null;
+};
 
 export const createActionItem = ({
   data,

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { createActionItemInputSchema } from '@/features/quality/api/create-action-item';
+import {
+  createActionItemInputSchema,
+  parseActionItemIneligibleError,
+} from '@/features/quality/api/create-action-item';
 import { api } from '@/lib/api-client';
 
 export const POST = async (request: NextRequest) => {
@@ -24,7 +27,16 @@ export const POST = async (request: NextRequest) => {
       status: 201,
       headers: { 'Cache-Control': 'no-store' },
     });
-  } catch {
+  } catch (error) {
+    const ineligibleError = parseActionItemIneligibleError(error);
+
+    if (ineligibleError) {
+      return NextResponse.json(ineligibleError, {
+        status: 422,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+
     return NextResponse.json(
       { message: '시정조치를 등록하지 못했습니다.' },
       { status: 502, headers: { 'Cache-Control': 'no-store' } },

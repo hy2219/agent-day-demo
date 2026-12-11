@@ -6,12 +6,48 @@ import { expect, test } from 'vitest';
 import {
   createActionItemsStore,
   getActionItemsStorePathForTest,
+  readActionItem,
   reloadActionItemsStoreForTest,
 } from '@/testing/mocks/action-items-store';
 
 import { GET as getBatches } from '../../batches/route';
 import { PATCH as updateActionItem } from '../[batchId]/route';
 import { POST as createActionItem } from '../route';
+
+test('should reject creating a new action for a non-risk batch or nonexistent batch id at the API boundary', async () => {
+  const batchIds = ['BATCH-0001', 'BATCH-9999'];
+
+  const responses = await Promise.all(
+    batchIds.map((batchId) =>
+      createActionItem(
+        new NextRequest('http://localhost/api/action-items', {
+          method: 'POST',
+          body: JSON.stringify({
+            batchId,
+            assignee: '김 품질',
+            content: '공정 조건을 재확인합니다.',
+            threshold: 4.5,
+          }),
+        }),
+      ),
+    ),
+  );
+
+  expect(responses.map(({ status }) => status)).toEqual([422, 422]);
+  await Promise.all(
+    responses.map(async (response) => {
+      expect(await response.json()).toEqual({
+        code: 'ACTION_ITEM_INELIGIBLE',
+        message: '이 배치에는 새 시정조치를 등록할 수 없습니다.',
+      });
+    }),
+  );
+  await Promise.all(
+    batchIds.map(async (batchId) => {
+      expect(await readActionItem(batchId)).toBeNull();
+    }),
+  );
+});
 
 test('should persist created and updated action items atomically to the isolated JSON store and restore the latest record after a stand-in restart', async () => {
   const storePath = getActionItemsStorePathForTest();

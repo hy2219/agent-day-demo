@@ -14,7 +14,10 @@ import { getBatchesQueryOptions } from '@/features/quality/api/get-batches';
 import { getSummaryQueryOptions } from '@/features/quality/api/get-summary';
 import { createQualityReadFailureScenario } from '@/testing/mocks/handlers/quality';
 import { server } from '@/testing/mocks/server';
-import { createActionItem as seedActionItem } from '@/testing/mocks/action-items-store';
+import {
+  createActionItem as seedActionItem,
+  readActionItem,
+} from '@/testing/mocks/action-items-store';
 import {
   fireEvent,
   renderApp,
@@ -29,6 +32,60 @@ import { QualityDashboard } from '../_components/quality-dashboard';
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+});
+
+test('should prevent opening a new action on non-risk rows and show the ineligible batch message without creating a record', async () => {
+  server.use(
+    http.post('*/api/action-items', async () =>
+      HttpResponse.json(
+        {
+          code: 'ACTION_ITEM_INELIGIBLE',
+          message: '이 배치에는 새 시정조치를 등록할 수 없습니다.',
+        },
+        { status: 422 },
+      ),
+    ),
+  );
+  renderApp(<QualityDashboard />);
+
+  const table = await screen.findByRole('table');
+  const nonRiskRow = within(table)
+    .getByRole('cell', { name: 'BATCH-0001' })
+    .closest('tr') as HTMLElement;
+  fireEvent.click(nonRiskRow);
+
+  expect(nonRiskRow).not.toHaveAttribute('tabindex');
+  expect(nonRiskRow).not.toHaveAttribute('aria-label');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(within(nonRiskRow).queryByRole('button')).toBeNull();
+
+  const riskRow = within(table)
+    .getByRole('cell', { name: 'BATCH-0003' })
+    .closest('tr') as HTMLElement;
+  fireEvent.click(riskRow);
+
+  const drawer = await screen.findByRole('dialog', {
+    name: '시정조치 등록',
+  });
+  fireEvent.change(within(drawer).getByLabelText('담당자'), {
+    target: { value: '김 품질' },
+  });
+  fireEvent.change(within(drawer).getByLabelText('조치 내용'), {
+    target: { value: '공정 조건을 재확인합니다.' },
+  });
+  fireEvent.click(within(drawer).getByRole('button', { name: '저장' }));
+
+  expect(
+    await within(drawer).findByText(
+      '이 배치에는 새 시정조치를 등록할 수 없습니다.',
+    ),
+  ).toBeInTheDocument();
+  expect(drawer).toBeInTheDocument();
+  expect(within(drawer).getByLabelText('담당자')).toHaveValue('김 품질');
+  expect(within(drawer).getByLabelText('조치 내용')).toHaveValue(
+    '공정 조건을 재확인합니다.',
+  );
+  expect(await readActionItem('BATCH-0003')).toBeNull();
 });
 
 test('should open the action drawer from a risk batch row without inline row buttons, save a new action, and show the open badge', async () => {

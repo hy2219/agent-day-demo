@@ -34,8 +34,11 @@ const createActionItemsHandler = (origin: string) =>
 
     if (!batch || !isRiskBatch(batch.defectRate, result.data.threshold)) {
       return HttpResponse.json(
-        { message: '이 배치에는 새 시정조치를 등록할 수 없습니다.' },
-        { status: 400 },
+        {
+          code: 'ACTION_ITEM_INELIGIBLE',
+          message: '이 배치에는 새 시정조치를 등록할 수 없습니다.',
+        },
+        { status: 422 },
       );
     }
 

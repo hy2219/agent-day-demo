@@ -10,6 +10,16 @@ type RequestOptions = Readonly<{
 const browserTimeout = 10_000;
 const upstreamTimeout = 1_000;
 
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly responseBody: unknown,
+  ) {
+    super('Upstream request failed');
+    this.name = 'ApiError';
+  }
+}
+
 const createUrl = (
   path: string,
   params: RequestOptions['params'],
@@ -54,7 +64,15 @@ const request = async <T>(
   );
 
   if (!response.ok) {
-    throw new Error('배치 품질 정보를 불러오지 못했습니다.');
+    let responseBody: unknown;
+
+    try {
+      responseBody = await response.json();
+    } catch {
+      responseBody = null;
+    }
+
+    throw new ApiError(response.status, responseBody);
   }
 
   return response.json() as Promise<T>;
