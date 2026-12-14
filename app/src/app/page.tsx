@@ -1,4 +1,6 @@
 import { Badge } from '@repo/ui/badge';
+import { Button } from '@repo/ui/button';
+import { Link } from '@repo/ui/link';
 
 import { getBatches, getSummary, type RiskFilter } from '@/lib/mes';
 
@@ -22,6 +24,9 @@ export default async function HomePage({ searchParams }: {
         <Badge variant="outline">연습용 MES</Badge>
         <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">생산 품질 대시보드</h1>
         <p className="text-muted-foreground">배치 품질을 확인하고 위험 배치에 시정조치(CAPA)를 남기세요.</p>
+        <Button asChild size="sm" variant="outline">
+          <Link href="/supplier-scorecard">공급사 품질·납기 스코어카드</Link>
+        </Button>
       </header>
       <Summary data={summary.status === 'fulfilled' ? summary.value : null} />
       <BatchList data={batches.status === 'fulfilled' ? batches.value : null} filter={filter} />

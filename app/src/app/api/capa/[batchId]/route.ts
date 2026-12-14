@@ -1,5 +1,6 @@
+import { parseBatchId } from '@/lib/batch-id';
 import { readCapa, recordSchema, saveCapa } from '@/lib/capa';
-import { batchIdPattern, getBatch } from '@/lib/mes';
+import { getBatch } from '@/lib/mes';
 
 export const runtime = 'nodejs';
 type Context = { params: Promise<{ batchId: string }> };
@@ -10,8 +11,8 @@ function error(message: string, status: number) {
 
 async function handle(request: Request, context: Context) {
   const { batchId } = await context.params;
-  const number = Number(batchId.slice(3));
-  if (!batchIdPattern.test(batchId) || number < 1 || number > 2147483647) {
+  const number = parseBatchId(batchId);
+  if (number === null) {
     return error('배치 번호를 확인해 주세요.', 400);
   }
 
