@@ -1,0 +1,1 @@
+export { GenerativeView } from './view';

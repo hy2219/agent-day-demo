@@ -6,6 +6,7 @@ const nextConfig = {
   },
   reactStrictMode: true,
   transpilePackages: ['@repo/ui'],
+  serverExternalPackages: ['@github/copilot-sdk'],
 };
 
 export default nextConfig;

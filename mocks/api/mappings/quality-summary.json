@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "urlPath": "/batches/summary" },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "bodyFileName": "quality-summary.json"
+  }
+}
