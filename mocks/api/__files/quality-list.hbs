@@ -301,4 +301,4 @@
 {{#parseJson "totals"}}{"all":3240,"only":2723}{{/parseJson}}
 {{#assign "risk"}}{{request.query.risk}}{{/assign}}
 {{#assign "page"}}{{request.query.page}}{{/assign}}
-{"items":{{#if (lookup (lookup pages risk) page)}}{{{toJson (lookup (lookup pages risk) page)}}}{{else}}[]{{/if}},"total":{{lookup totals risk}},"page":{{page}},"pageSize":20}
+{"items":{{{toJson (lookup (lookup pages risk) page)}}},"total":{{lookup totals risk}},"page":{{page}},"pageSize":20}

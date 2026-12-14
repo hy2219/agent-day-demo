@@ -43,7 +43,22 @@ await Promise.all([
     '\n{{/parseJson}}\n{{#parseJson "totals"}}' + JSON.stringify(totals) + '{{/parseJson}}\n' +
     '{{#assign "risk"}}{{request.query.risk}}{{/assign}}\n' +
     '{{#assign "page"}}{{request.query.page}}{{/assign}}\n' +
-    `{"items":{{#if (lookup (lookup pages risk) page)}}{{{toJson (lookup (lookup pages risk) page)}}}{{else}}[]{{/if}},"total":{{lookup totals risk}},"page":{{page}},"pageSize":${pageSize}}\n`),
+    `{"items":{{{toJson (lookup (lookup pages risk) page)}}},"total":{{lookup totals risk}},"page":{{page}},"pageSize":${pageSize}}\n`),
+  out('quality-empty.hbs', '{{#parseJson "totals"}}' + JSON.stringify(totals) + '{{/parseJson}}\n' +
+    '{{#assign "risk"}}{{request.query.risk}}{{/assign}}\n' +
+    `{"items":[],"total":{{lookup totals risk}},"page":{{request.query.page}},"pageSize":${pageSize}}\n`),
+  ...Object.entries(pages).map(([key, entries]) => writeFile(
+    new URL(`mocks/api/mappings/quality-list-${key}.json`, root),
+    `${JSON.stringify({
+      priority: 1,
+      request: {
+        method: 'GET',
+        urlPath: '/batches',
+        queryParameters: { risk: { equalTo: key }, page: { matches: Object.keys(entries).join('|') || '(?!)' } },
+      },
+      response: { status: 200, headers: { 'Content-Type': 'application/json' }, bodyFileName: 'quality-list.hbs' },
+    }, null, 2)}\n`,
+  )),
   out('quality-detail.hbs', '{{#parseJson "batches"}}\n' +
     JSON.stringify(byId).replaceAll('},"', '},\n"') +
     '\n{{/parseJson}}\n{{{toJson (lookup batches request.pathSegments.[1])}}}\n'),

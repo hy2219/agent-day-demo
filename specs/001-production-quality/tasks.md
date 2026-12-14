@@ -55,8 +55,8 @@ description: "생산 품질 대시보드 구현 작업"
 ## 7단계: 전체 확인과 전달
 
 - [X] T019 `compose.yaml`, `scripts/demo.sh`로 두 연습 서비스를 띄우고 `.devcontainer/devcontainer.json`의 첫 포트에서 앱이 응답하는지 확인한다.
-- [ ] T020 `specs/001-production-quality/quickstart.md`에 따라 원본 3,240행과 수치, 읽기 권한, 네 기능, 좁은 화면, 빌드·타입·린트를 확인하고 실패를 고친다.
-- [ ] T021 `docs/FEATURE_MAP.md`, `docs/ARCHITECTURE.md`에 실제 결과를 반영하고, 커밋·푸시 후 PR을 열고 `.scratch/handback.md`에 결과를 남긴다. 기본 브랜치에는 합치지 않는다.
+- [X] T020 `specs/001-production-quality/quickstart.md`에 따라 원본 3,240행과 수치, 읽기 권한, 네 기능, 좁은 화면, 빌드·타입·린트를 확인하고 실패를 고친다.
+- [X] T021 `docs/FEATURE_MAP.md`, `docs/ARCHITECTURE.md`에 실제 결과를 반영하고, 커밋·푸시 후 PR을 열고 `.scratch/handback.md`에 결과를 남긴다. 기본 브랜치에는 합치지 않는다.
 
 ## 의존성과 실행 순서
 
