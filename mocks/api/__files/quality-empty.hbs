@@ -1,0 +1,3 @@
+{{#parseJson "totals"}}{"all":3240,"only":2723}{{/parseJson}}
+{{#assign "risk"}}{{request.query.risk}}{{/assign}}
+{"items":[],"total":{{lookup totals risk}},"page":{{request.query.page}},"pageSize":20}

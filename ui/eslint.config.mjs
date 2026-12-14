@@ -33,5 +33,5 @@ export default defineConfig([
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
-  globalIgnores(['node_modules/**', 'storybook-static/**']),
+  globalIgnores(['node_modules/**', 'storybook-static/**', 'dist/**', 'build/**', 'coverage/**']),
 ]);

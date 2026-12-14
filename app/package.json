@@ -11,6 +11,8 @@
     "check-types": "tsc --project tsconfig.json --pretty --noEmit"
   },
   "dependencies": {
+    "@github/copilot-sdk": "1.0.34",
+    "@json-render/core": "0.24.0",
     "@repo/ui": "0.0.1",
     "next": "16.5.1",
     "pg": "8.23.1",

@@ -14,5 +14,8 @@ export default defineConfig([
     'reports/**',
     'next-env.d.ts',
     'node_modules/**',
+    'dist/**',
+    'build/**',
+    'coverage/**',
   ]),
 ]);
