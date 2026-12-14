@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 port="$(node -e 'try { console.log(require("./.devcontainer/devcontainer.json").forwardPorts[0]) } catch { console.log(3000) }')"
 mkdir -p .scratch
 docker compose up -d --wait
+docker compose exec -T db psql -X -U app -d app -v ON_ERROR_STOP=1 \
+  -f /docker-entrypoint-initdb.d/003-supplier-improvement-requests.sql
 [ -f app/.env ] || cp app/.env.example app/.env
 [ -x node_modules/.bin/next ] || yarn install --frozen-lockfile --non-interactive
 if curl -fsS -o /dev/null --max-time 3 "http://localhost:$port"; then

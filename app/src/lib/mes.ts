@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { getEnv } from '@/config/env';
+import { batchIdPattern } from '@/lib/batch-id';
 
-export const batchIdPattern = /^PQ-(?:\d{4}|[1-9]\d{4,9})$/;
 const batch = z.object({
   batchId: z.string().regex(batchIdPattern),
   defectRate: z.number(),
