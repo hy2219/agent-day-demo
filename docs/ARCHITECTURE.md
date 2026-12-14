@@ -36,3 +36,7 @@
 
 ## 실행
 `bash scripts/demo.sh`로 서비스와 앱을 시작한다. 앱은 `.devcontainer/devcontainer.json`의 첫 포트인 **3000**에서 열리고, 로그는 `.scratch/app.log`에 남는다. 원본에서 WireMock 응답을 다시 만들려면 `node scripts/generate-mes-mock.mjs`를 실행한다. DB의 원본 적재는 저장 공간을 처음 만들 때만 실행된다. [실행 확인 순서](../specs/001-production-quality/quickstart.md).
+
+## 공급사 품질·납기 스코어카드 (계획)
+
+`/supplier-scorecard`는 `DATABASE_URL`로 기존 Postgres의 `quality_batches`에서 배치별 두 값을 20건씩 읽는다. 개선 요청은 별도 `supplier.improvement_requests`에 저장한다. 다음 데모 실행 때 기존 DB와 기록을 유지한 채 이 저장 공간을 준비한다. 추가 환경변수, 비밀, 포트, 외부 연동은 없다. 기존 WireMock과 챗봇의 읽기 범위는 그대로다. [구현 계획](../specs/002-supplier-scorecard/plan.md).
